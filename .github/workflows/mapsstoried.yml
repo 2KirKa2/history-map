@@ -26,8 +26,11 @@ jobs:
           JAR="$SDK/platforms/android-35/android.jar"
           mkdir -p build/classes build/dex build/assets build/res/drawable
           cp index.html build/assets/
+          curl -fL --retry 3 https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js -o build/assets/leaflet.js
+          curl -fL --retry 3 https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css -o build/assets/leaflet.css
+          sed -i 's|https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js|leaflet.js|g; s|https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css|leaflet.css|g' build/assets/index.html
           cat > build/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ru.mapsstoried.app" android:versionCode="1" android:versionName="1.0">
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="ru.mapsstoried.app" android:versionCode="2" android:versionName="1.1">
             <uses-sdk android:minSdkVersion="23" android:targetSdkVersion="34"/>
             <uses-permission android:name="android.permission.INTERNET"/>
             <application android:label="MapSStoried" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.Light.NoActionBar" android:usesCleartextTraffic="false" android:allowBackup="false">
