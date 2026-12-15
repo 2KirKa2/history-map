@@ -144,13 +144,15 @@ body.history-mode #map{background:#d5d9d5}
 body.history-mode .leaflet-control-zoom{margin-bottom:20px}
 #internalArchive a{color:var(--accent)}
 @media(max-width:820px){#historyPanel{top:auto;bottom:34px;right:8px;width:calc(100% - 16px);max-height:44%}.modes button{min-height:36px;padding:5px 7px}.openside{min-height:44px}.modes{max-width:calc(100% - 90px)}body.history-mode #homeMap{display:none}}
+#historyPanel{max-height:48%}#historyPanel .historyRow{margin-bottom:4px}#historyPanel .historyYears{scroll-snap-type:x proximity}#historyPanel .historyYears button{scroll-snap-align:start}
+body.history-mode #map{background:#e8e7e2}
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="side" id="side">
     <header>
-      <h1 class="brand">MapSStoried <small style="font:12px system-ui;color:var(--muted)">1.5</small></h1><button id="closeSide" class="linkbtn" type="button" style="float:right">К карте ×</button>
+      <h1 class="brand">MapSStoried <small style="font:12px system-ui;color:var(--muted)">1.6</small></h1><button id="closeSide" class="linkbtn" type="button" style="float:right">К карте ×</button>
       <p class="tag">Архивные снимки, спутник и личные впечатления на одной карте</p>
     </header>
     <input id="q" class="search" type="search" placeholder="Найти место" aria-label="Поиск по названию">
@@ -174,10 +176,9 @@ body.history-mode .leaflet-control-zoom{margin-bottom:20px}
     </div>
     <section id="historyPanel" hidden aria-label="История Москвы">
 <div class="historyHead"><strong>Москва в разные годы</strong><button id="closeHistory" class="linkbtn" type="button">Свернуть</button></div>
-<div class="historyYears" id="historyYears" aria-label="Быстрый выбор года"><button data-year="a1917">1917</button><button data-year="a1939">1939</button><button data-year="a1942">1942</button><button data-year="a1972">1972</button><button data-year="1985-12-01">1985</button><button data-year="1990-12-01">1990</button><button data-year="2000-12-01">2000</button></div>
-<label class="historyRow">Все периоды <select id="historyYear"><optgroup label="Старые карты и аэрофото"><option value="a1917">1917 — план города</option><option value="a1929">1929 — план города</option><option value="a1939">1939 — Москва и окрестности</option><option value="a1942">1942 — немецкая аэрофотосъёмка</option><option value="a1972">1972 — спутниковая мозаика</option></optgroup><optgroup label="Снимки прямо на карте"><option value="1985-12-01" selected>1983–1985 — Landsat</option><option value="1990-12-01">1988–1990 — Landsat</option><option value="2000-12-01">1998–2000 — Landsat</option><option value="daily">С 2000 — MODIS по дате</option></optgroup></select></label>
-<div id="externalArchive" hidden><p id="externalDesc" class="note"></p><a id="openExternal" class="btn block" style="display:block;text-align:center;text-decoration:none" href="https://etomesto.com/map-wwii_1942/">Открыть архив ↗</a><p class="note">Откроется сайт архива. Вернитесь кнопкой «Назад».</p></div>
-<div id="internalArchive"><label id="historyDayWrap" hidden>Дата <input id="historyDay" type="date" min="2000-02-24" value="2024-07-15" max="2026-12-14"></label><label class="historyRow">Прозрачность снимка <input id="historyOpacity" type="range" min="0" max="100" value="100" aria-label="Прозрачность архивного снимка"></label><p class="note" id="historyInfo"></p><p id="historyState" class="note" role="status"></p><a id="worldviewLink" href="https://worldview.earthdata.nasa.gov/">Проверить в NASA Worldview ↗</a></div>
+<div class="historyYears" id="historyYears" aria-label="Быстрый выбор года"><button data-year="a1912">1912</button><button data-year="a1941map">1941 (план)</button><button data-year="a1941">1941 (аэро)</button><button data-year="a1942">1942</button><button data-year="a1954">1954</button><button data-year="a1972">1972</button><button data-year="1985-12-01">1985</button><button data-year="1990-12-01">1990</button><button data-year="2000-12-01">2000</button></div>
+<label class="historyRow">Период <select id="historyYear"><optgroup label="Архивы прямо на карте"><option value="a1912">1912 — план Москвы</option><option value="a1941map">1941 — план города</option><option value="a1941" selected>1941 — аэрофотосъёмка</option><option value="a1942">1942 — аэрофотосъёмка</option><option value="a1954">1954 — обзорная карта</option><option value="a1972">1972 — спутник CORONA</option><option value="1985-12-01">1983–1985 — Landsat</option><option value="1990-12-01">1988–1990 — Landsat</option><option value="2000-12-01">1998–2000 — Landsat</option><option value="daily">С 2000 — MODIS по дате</option></optgroup></select></label>
+<div id="internalArchive"><label id="historyDayWrap" hidden>Дата <input id="historyDay" type="date" min="2000-02-24" value="2024-07-15" max="2026-12-14"></label><label class="historyRow">Прозрачность снимка <input id="historyOpacity" type="range" min="0" max="100" value="100" aria-label="Прозрачность архивного снимка"></label><label class="check"><input type="checkbox" id="modernBase"> Современная карта под архивом</label><p class="note" id="historyInfo"></p><p id="historyState" class="note" role="status"></p><div class="historyRow"><button class="linkbtn" id="showCoverage" type="button">Показать область съёмки</button><button class="linkbtn" id="retryHistory" type="button">Обновить</button></div><details><summary>Источники снимков</summary><div id="archiveSources" class="archiveLinks"></div></details><a id="worldviewLink" hidden href="https://worldview.earthdata.nasa.gov/">Источник NASA ↗</a></div>
 <label class="check" style="margin-top:8px"><input type="checkbox" id="historyPins"> Исторические метки</label>
 </section><button id="historyExpand" class="btn" hidden type="button">Годы ▾</button><button id="homeMap" class="btn ghost" type="button" aria-label="Вернуться в Текстильщики и Печатники">К району</button><div id="swipe" role="slider" aria-label="Граница сравнения" aria-valuemin="0" aria-valuemax="100" tabindex="0"><span>&#8596;</span></div>
     <div class="lbl" id="lblL">Схема</div><div class="lbl" id="lblR">Спутник</div>
@@ -268,33 +269,61 @@ osm.on('tileerror',function(){ $('#mapNotice').hidden=false; });
 osm.on('tileload',function(){ $('#mapNotice').hidden=true; });
 var sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,updateWhenIdle:true,keepBuffer:1,pane:'satPane',attribution:'Esri, Maxar, Earthstar Geographics'});
 var group=L.layerGroup().addTo(map);
-var historyLayer=null, historyErrors=0, historyLoaded=0, historyTimer=null, activeHistory='';
-var archives={a1917:['https://etomesto.com/map-moscow_1917/','План из путеводителя 1917 года. Покрывает главным образом центр.'],a1929:['https://etomesto.com/map-moscow_1929/','План из общедоступного путеводителя 1929 года.'],a1939:['https://etomesto.com/map-moscow1939/','Схематический план Москвы и её окрестностей.'],a1942:['https://etomesto.com/map-wwii_1942/','Подлинная немецкая аэрофотосъёмка Москвы 1942 года. Покрытие зависит от сохранившихся кадров.'],a1972:['https://retromap.ru/0519726','Мозаика снимков Москвы и Подмосковья от 22 апреля 1972 года.']};
+var historyLayer=null, historyErrors=0, historyLoaded=0, historyTimer=null, activeHistory='', archiveTiles=[], coverageLayer=null;
+var archives={
+ a1912:{title:'План Москвы 1912 года. Привязка приблизительная, за пределами плана данных нет.',center:[55.75,37.63],zoom:12,items:[[2108,'План Москвы 1912','Moscow_map_1912.jpg',[55.6798,37.5205,55.8638,37.7443],14]]},
+ a1941map:{title:'Исторический план Москвы 1941 года. Не спутниковое фото.',center:[55.75,37.63],zoom:12,items:[[4029,'План Москвы 1941','1941_German_military_map_-_Mil.-Geo.-Plan_von_Moskau_I_Gesamtes_Stadtgebiet.jpg',[55.50,37.25,56.0,38.0],15]]},
+ a1941:{title:'Аэрофотографии 1941 года. Белые участки — нет подключённого снимка; привязка ориентировочная.',center:[55.69,37.70],zoom:12,items:[
+ [2124,'Коломенское, 24.07.1941','1941-Moscow-Kolomenskoe-aerial-GX708SG-240741-027.jpg',[55.63455,37.61621,55.69936,37.72561],15],
+ [2130,'Волхонка, 24.07.1941','1941-Moscow-Volkhonka-ZIL-aerial-GX708SG-240741-029.jpg',[55.62695,37.56691,55.69032,37.67563],15],
+ [2178,'Преображенское и Лефортово, 08.07.1941','1941-Moscow-Preobrazenka-Semyonovskaya-Lefortovo-aerial-GX561-080741-103.jpg',[55.75275,37.67633,55.79657,37.75349],15],
+ [2179,'Алексеевская и Сокольники, 08.07.1941','1941-Moscow-Alekseevskaya-VDNKh-Sokolniki-GX561-080741-093.jpg',[55.79971,37.60104,55.84639,37.68321],15],
+ [2320,'Фили и Лужники, 1941','1941-Moscow-Kutuzovskaya-Fili-Mosfilm-LuznikiGX561-080741-077.jpg',[55.66,37.43,55.80,37.64],15],
+ [2319,'Дмитровская, 1941','1941-Moscow-Dmitrovskaya-Grazdanskaya-GX561-080741-088.jpg',[55.76,37.50,55.88,37.65],15]]},
+ a1942:{title:'Аэрофотографии 1942 года. Покрытие отдельных районов, а не всего города.',center:[55.73,37.70],zoom:12,items:[
+ [2123,'Москворечье, 08.07.1942','1942-Moscow-Moskvoreche-aerial-GX1153SDR-080742-155_(2).jpg',[55.59,37.60,55.72,37.79],15],
+ [2176,'Таганка и Калитники, 08.07.1942','1942-Moscow-Taganka-Lefortovo-Kalitniki-aerial-GX1153SDR-080742-078.jpg',[55.72406,37.64694,55.78285,37.74791],15],
+ [2125,'Тушино, 1942','1942-Moscow-Tushino-aerial-GX1153SDR-080742-030.jpg',[55.78045,37.39046,55.84283,37.49610],15],
+ [2317,'Тушино, 08.07.1942','1942-Tushino-aerial-GX1153SDR-080742-028.jpg',[55.76,37.35,55.89,37.54],15]]},
+ a1954:{title:'Обзорная топографическая карта 1954 года, масштаб 1:250 000. Отдельные дома не показаны.',center:[55.75,37.63],zoom:11,items:[[2115,'Карта Москвы и окрестностей 1954','USSR_map_NN_37-1_Moskva.jpg',[54.8132,35.6878,56.0654,38.6013],12]]},
+ a1972:{title:'CORONA, 22 апреля 1972 года. Архивный спутниковый снимок южной части Москвы и окрестностей.',center:[55.69,37.73],zoom:12,items:[[4015,'CORONA — Москва, юг, 22.04.1972','Corona_satelite_imagery_Moscow_South_1972-04-22_DS1116-1041DF013_c.jpg',[55.39069,37.19694,55.77858,38.44369],16]]}
+};
 function historyDate(){return $('#historyYear').value==='daily'?$('#historyDay').value:$('#historyYear').value}
 function historyName(){return $('#historyYear').value==='daily'?'MODIS_Terra_CorrectedReflectance_TrueColor':'Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual'}
-function removeHistory(){clearTimeout(historyTimer);if(historyLayer){historyLayer.off();map.removeLayer(historyLayer);historyLayer=null;}activeHistory='';}
-function loadHistory(){
- var choice=$('#historyYear').value, ext=archives[choice], daily=choice==='daily',date=historyDate();
+function removeHistory(){clearTimeout(historyTimer);if(historyLayer){archiveTiles.forEach(function(t){t.off()});map.removeLayer(historyLayer);historyLayer=null;}if(coverageLayer){map.removeLayer(coverageLayer);coverageLayer=null;}archiveTiles=[];activeHistory='';}
+function syncBase(){if(mode==='history'){if($('#modernBase').checked){map.hasLayer(osm)||osm.addTo(map)}else if(map.hasLayer(osm))map.removeLayer(osm);}}
+function coverageBounds(v){return [[v[0],v[1]],[v[2],v[3]]]}
+function loadHistory(force){
+ var choice=$('#historyYear').value, info=archives[choice], daily=choice==='daily',date=historyDate();
  document.querySelectorAll('#historyYears button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.year===choice))});
- $('#externalArchive').hidden=!ext;$('#internalArchive').hidden=!!ext;$('#historyDayWrap').hidden=!daily;
- if(ext){removeHistory();map.hasLayer(osm)||osm.addTo(map);$('#externalDesc').textContent=ext[1];$('#openExternal').href=ext[0];return}
- if(offline){$('#historyState').textContent='Карта недоступна. Откройте архив по ссылке.';return;}
+ $('#historyDayWrap').hidden=!daily;$('#worldviewLink').hidden=!!info;$('#showCoverage').hidden=!info;$('#archiveSources').innerHTML='';
+ if(offline){$('#historyState').textContent='Карта недоступна. Проверьте интернет.';return;}
  if(!date){$('#historyState').textContent='Выберите дату.';return}
- if(activeHistory===choice+date&&historyLayer)return;
- removeHistory();activeHistory=choice+date;historyErrors=0;historyLoaded=0;
- $('#historyState').textContent='Загрузка снимка…';
- $('#historyInfo').textContent=daily?'MODIS, около 250 м на пиксель. Возможна облачность.':'Landsat, около 30 м на пиксель. Мозаика за несколько лет.';
- var url='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'+historyName()+'/default/'+date+'/GoogleMapsCompatible_Level'+(daily?'9':'12')+'/{z}/{y}/{x}.jpg';
- var layer=L.tileLayer(url,{pane:'satPane',maxNativeZoom:daily?9:12,maxZoom:19,opacity:Number($('#historyOpacity').value)/100,updateWhenIdle:true,keepBuffer:1,attribution:'NASA GIBS / USGS'});
- historyLayer=layer;
- layer.on('loading',function(){if(historyLayer!==layer)return;historyLoaded=0;historyErrors=0;$('#historyState').textContent='Загрузка…';clearTimeout(historyTimer);historyTimer=setTimeout(function(){if(historyLayer===layer)$('#historyState').textContent='Медленное соединение. Можно открыть архив NASA.'},10000)});
- layer.on('tileload',function(){historyLoaded++});layer.on('tileerror',function(){historyErrors++});layer.on('load',function(){if(historyLayer!==layer)return;clearTimeout(historyTimer);$('#historyState').textContent=historyErrors?(historyLoaded?'Часть снимка недоступна.':'Не удалось получить снимок. Попробуйте другой период.'):'Снимок загружен. Пустые участки означают отсутствие данных.'});
- layer.addTo(map);updateWorldview();
+ if(force!==true&&activeHistory===choice+date&&historyLayer)return;
+ removeHistory();activeHistory=choice+date;historyErrors=0;historyLoaded=0;syncBase();
+ $('#historyState').textContent='Загрузка снимков…';$('#historyInfo').textContent=info?info.title:(daily?'MODIS, около 250 м на пиксель. Возможна облачность.':'Landsat, около 30 м на пиксель. Мозаика за несколько лет.');
+ var tiles=[];
+ if(info){
+  info.items.forEach(function(item){
+   var link=document.createElement('a');link.textContent=item[1]+' · Wikimedia Commons';link.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(item[2]);$('#archiveSources').appendChild(link);
+   tiles.push(L.tileLayer('https://warper.wmflabs.org/maps/tile/'+item[0]+'/{z}/{x}/{y}.png',{bounds:coverageBounds(item[3]),pane:'satPane',minZoom:3,maxNativeZoom:item[4],maxZoom:19,noWrap:true,updateWhenIdle:true,keepBuffer:1,opacity:Number($('#historyOpacity').value)/100,attribution:'<a href="https://warper.wmflabs.org/maps/'+item[0]+'">Wikimaps Warper</a> / Wikimedia Commons'}));
+  });
+ }else{
+  var url='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'+historyName()+'/default/'+date+'/GoogleMapsCompatible_Level'+(daily?'9':'12')+'/{z}/{y}/{x}.jpg';
+  tiles.push(L.tileLayer(url,{pane:'satPane',maxNativeZoom:daily?9:12,maxZoom:19,opacity:Number($('#historyOpacity').value)/100,updateWhenIdle:true,keepBuffer:1,attribution:'NASA GIBS / USGS'}));
+ }
+ archiveTiles=tiles;historyLayer=L.layerGroup(tiles);
+ var current=historyLayer;
+ function status(){if(historyLayer!==current)return;$('#historyState').textContent=historyErrors?(historyLoaded?'Часть фрагментов недоступна.':'Не удалось получить снимки. Проверьте интернет или выберите другой период.'):(historyLoaded?'Снимки загружены. Пустые участки — нет данных.':'Нет снимков в этой области. Попробуйте «Показать область съёмки».')}
+ tiles.forEach(function(layer){layer.on('tileload',function(){if(historyLayer!==current)return;historyLoaded++});layer.on('tileerror',function(){if(historyLayer!==current)return;historyErrors++});layer.on('load',status)});
+ historyLayer.addTo(map);historyTimer=setTimeout(status,10000);updateWorldview();
 }
 function updateWorldview(){if(offline||archives[$('#historyYear').value])return;var b=map.getBounds();$('#worldviewLink').href='https://worldview.earthdata.nasa.gov/?v='+[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(function(x){return x.toFixed(5)}).join(',')+'&l='+historyName()+'&t='+historyDate()+'T00:00:00Z';}
-$('#historyYear').onchange=loadHistory;$('#historyDay').onchange=loadHistory;
+$('#historyYear').onchange=function(){loadHistory()};$('#historyDay').onchange=function(){loadHistory()};
 document.querySelectorAll('#historyYears button').forEach(function(b){b.onclick=function(){$('#historyYear').value=b.dataset.year;loadHistory()}});
-$('#historyOpacity').oninput=function(){if(historyLayer)historyLayer.setOpacity(Number(this.value)/100)};
+$('#historyOpacity').oninput=function(){var op=Number(this.value)/100;if(op<100){$('#modernBase').checked=true;syncBase()}archiveTiles.forEach(function(t){t.setOpacity(op)})};
+$('#modernBase').onchange=syncBase;$('#retryHistory').onclick=function(){loadHistory(true)};
+$('#showCoverage').onclick=function(){if(offline)return;var info=archives[$('#historyYear').value];if(!info)return;if(coverageLayer)map.removeLayer(coverageLayer);coverageLayer=L.layerGroup(info.items.map(function(item){return L.rectangle(coverageBounds(item[3]),{color:'#1f5f5b',weight:2,fill:false,interactive:false,dashArray:'6 5'})})).addTo(map);map.setView(info.center,info.zoom);$('#historyPanel').hidden=true;$('#historyExpand').hidden=false};
 $('#historyPins').onchange=render;
 $('#closeHistory').onclick=function(){$('#historyPanel').hidden=true;$('#historyExpand').hidden=false};
 $('#historyExpand').onclick=function(){$('#historyPanel').hidden=false;$('#historyExpand').hidden=true};
@@ -308,7 +337,7 @@ function setMode(m){
  removeHistory();document.querySelectorAll('.modes button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.mode===m)});
  if(m==='sat'){map.hasLayer(osm)&&map.removeLayer(osm);map.hasLayer(sat)||sat.addTo(map)}
  else{map.hasLayer(sat)&&map.removeLayer(sat);map.hasLayer(osm)||osm.addTo(map)}
- if(m==='history'){if(!offline&&map.getZoom()>12)map.setZoom(12);loadHistory()}
+ if(m==='history'){if(!offline&&map.getZoom()>13)map.setZoom(13);loadHistory()}
  $('#swipe').style.display='none';$('#lblL').style.display=$('#lblR').style.display='none';render();
 }
 function clip(){
