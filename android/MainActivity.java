@@ -15,7 +15,7 @@ public class MainActivity extends Activity {
   w.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
   w.getSettings().setAllowFileAccess(false);
   w.getSettings().setAllowContentAccess(true);
-  w.getSettings().setUserAgentString(w.getSettings().getUserAgentString()+" MapSStoried/1.6");
+  w.getSettings().setUserAgentString(w.getSettings().getUserAgentString()+" MapSStoried/1.7");
   w.setWebViewClient(new WebViewClient(){
    @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
     Uri u=r.getUrl();
