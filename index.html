@@ -130,17 +130,17 @@ button{cursor:pointer}
 <div class="app">
   <aside class="side" id="side">
     <header>
-      <h1 class="brand">MapSStoried</h1>
+      <h1 class="brand">MapSStoried <small style="font:12px system-ui;color:var(--muted)">1.2</small></h1><button id="closeSide" class="linkbtn" type="button" style="float:right">К карте ×</button>
       <p class="tag">Архивные снимки, спутник и личные впечатления на одной карте</p>
     </header>
     <input id="q" class="search" type="search" placeholder="Найти место" aria-label="Поиск по названию">
-    <div class="filters"><div class="field"><label for="district">Район</label><select id="district"><option value="">Вся Москва</option><option>Текстильщики</option><option>Печатники</option><option>Остальная Москва</option></select></div>
+    <div class="filters"><div class="field"><label for="district">Район</label><select id="district"><option value="">Вся Москва</option><option>Текстильщики</option><option>Печатники</option><option>Люблино</option><option>Нагатинский Затон</option><option>Остальная Москва</option></select></div>
       <div class="fgroup"><h3>Эпоха</h3><div class="chips" id="fEra"></div></div>
       <div class="fgroup"><h3>Тип места</h3><div class="chips" id="fType"></div></div>
       <div class="fgroup"><h3>Состояние</h3><div class="chips" id="fStatus"></div></div>
       <div class="fgroup"><label class="check"><input type="checkbox" id="fArch"> Только с архивными фото</label></div>
     </div>
-    <div class="listhead"><span id="count"></span><button class="linkbtn" id="reset" type="button">Сбросить</button></div>
+    <div style="padding:0 18px 8px"><label class="check"><input type="checkbox" id="fFav"> Только избранные</label></div><div class="listhead"><span id="count"></span><button class="linkbtn" id="reset" type="button">Сбросить</button></div>
     <ul class="list" id="list"></ul>
     <div class="addwrap"><button class="btn block" id="addBtn" type="button">Добавить место</button></div>
   </aside>
@@ -178,8 +178,8 @@ var STATUSES=['Сохранилось','Перестроено','Утрачен�
 var eraOf=function(y){return ERAS.filter(function(e){return e.test(y)})[0]||ERAS[3]};
 var eraById=function(id){return ERAS.filter(function(e){return e.id===id})[0]};
 
-/* ---------- Примеры данных (Москва). Фото-заглушки заменить настоящими. ---------- */
-var SAMPLE=[{"id":"t1","name":"Пруд Садки","district":"Текстильщики","year":1700,"era":"old","type":"Парк","status":"Сохранилось","ll":[55.70556,37.73361],"desc":"Пруд напоминает о старинной усадьбе Садки-Чесменское. В XX веке рядом построили спортивный комплекс. Год указан приблизительно: рубеж XVII–XVIII веков.","source":"https://poraionu.ru/history-moscow/textile/","photos":[{"y":2016,"k":"modern","cap":"Svklimkin · CC BY-SA 4.0","src":"https://commons.wikimedia.org/wiki/Special:FilePath/%D0%A7%D0%B5%D1%81%D0%BC%D0%B5%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%B4%D0%B0%D1%87%D0%B0_%D0%BF%D1%80%D1%83%D0%B4_%D0%A1%D0%B0%D0%B4%D0%BA%D0%B8.jpg?width=640","credit":"https://commons.wikimedia.org/wiki/File:%D0%A7%D0%B5%D1%81%D0%BC%D0%B5%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%B4%D0%B0%D1%87%D0%B0_%D0%BF%D1%80%D1%83%D0%B4_%D0%A1%D0%B0%D0%B4%D0%BA%D0%B8.jpg","license":"https://creativecommons.org/licenses/by-sa/4.0/"}],"mem":[]},{"id":"t2","name":"Метро Текстильщики (линия 7)","district":"Текстильщики","year":1966,"era":"sov","type":"Здание","status":"Сохранилось","ll":[55.70889,37.73],"desc":"Станция открылась 31 декабря 1966 года. Для отделки путевых стен использовали стемалит — промышленное стекло.","source":"https://news.metro.ru/f716.html","photos":[{"y":2000,"k":"archive","cap":"Алексей Трошин · CC BY-SA 3.0","src":"https://commons.wikimedia.org/wiki/Special:FilePath/Tekstilshchiki.jpg?width=640","credit":"https://commons.wikimedia.org/wiki/File:Tekstilshchiki.jpg","license":"https://creativecommons.org/licenses/by-sa/3.0/"}],"mem":[]},{"id":"p1","name":"Николо-Перервинский монастырь","district":"Печатники","year":1623,"era":"old","type":"Храм","status":"Сохранилось","ll":[55.669578,37.719537],"desc":"Первое документальное упоминание относится к 1623 году. В 1991 году Никольский храм передали православной общине.","source":"https://sprav.moseparh.ru/org/1209","photos":[{"y":2018,"k":"modern","cap":"Jurfeld · CC BY-SA 4.0","src":"https://commons.wikimedia.org/wiki/Special:FilePath/St._Nicholas_Perervinsky_monastery_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%BE-%D0%9F%D0%B5%D1%80%D0%B5%D1%80%D0%B2%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B9_%D0%BC%D0%BE%D0%BD%D0%B0%D1%81%D1%82%D1%8B%D1%80%D1%8C.jpg?width=640","credit":"https://commons.wikimedia.org/wiki/File:St._Nicholas_Perervinsky_monastery_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%BE-%D0%9F%D0%B5%D1%80%D0%B5%D1%80%D0%B2%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B9_%D0%BC%D0%BE%D0%BD%D0%B0%D1%81%D1%82%D1%8B%D1%80%D1%8C.jpg","license":"https://creativecommons.org/licenses/by-sa/4.0/"}],"mem":[]},{"id":"p2","name":"Метро Печатники (линия 10)","district":"Печатники","year":1995,"era":"90","type":"Здание","status":"Сохранилось","ll":[55.69285,37.728156],"desc":"Станция открылась 28 декабря 1995 года. В 2023 году появилась пересадка на Большую кольцевую линию.","source":"https://news.metro.ru/f1006.html","photos":[{"y":2006,"k":"archive","cap":"Sergey Rodovnichenko · CC BY-SA 2.0","src":"https://commons.wikimedia.org/wiki/Special:FilePath/Pechatniki_(Moscow_Metro).jpg?width=640","credit":"https://commons.wikimedia.org/wiki/File:Pechatniki_(Moscow_Metro).jpg","license":"https://creativecommons.org/licenses/by-sa/2.0/"}],"mem":[]},{"id":"s2","name":"Сухарева башня","district":"Остальная Москва","year":1695,"era":"old","type":"Здание","status":"Утрачено","ll":[55.77278,37.63222],"desc":"Башню построили в 1692–1695 годах. В 1934 году её разобрали. Метка показывает приблизительное историческое место.","source":"https://commons.wikimedia.org/wiki/Category:Suharev_Tower","photos":[{"y":1872,"k":"archive","cap":"А. К. Саврасов, картина · PD","src":"https://commons.wikimedia.org/wiki/Special:FilePath/Sukharev_Tower_in_Moscow_(Savrasov%2C_1872).jpg?width=640","credit":"https://commons.wikimedia.org/wiki/File:Sukharev_Tower_in_Moscow_(Savrasov%2C_1872).jpg","license":"https://creativecommons.org/publicdomain/mark/1.0/"}],"mem":[]},{"id":"s6","name":"ВДНХ","district":"Остальная Москва","year":1939,"era":"sov","type":"Парк","status":"Сохранилось","ll":[55.8265,37.6373],"desc":"Выставка открылась 1 августа 1939 года. В дальнейшем её павильоны и территория неоднократно менялись.","source":"https://vdnh.ru/visitors/about/","photos":[],"mem":[]}];
+/* ---------- Исторические места Москвы ---------- */
+var SAMPLE=[{"id":"t1","name":"Пруд Садки","district":"Текстильщики","year":1700,"era":"old","type":"Парк","status":"Сохранилось","ll":[55.70556,37.73361],"desc":"Пруд напоминает о старинной усадьбе Садки-Чесменское. В XX веке рядом построили спортивный комплекс. Год указан приблизительно: рубеж XVII–XVIII веков.","source":"https://poraionu.ru/history-moscow/textile/","photos":[{"y":2016,"k":"modern","cap":"Svklimkin · CC BY-SA 4.0","src":"https://commons.wikimedia.org/wiki/Special:FilePath/%D0%A7%D0%B5%D1%81%D0%BC%D0%B5%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%B4%D0%B0%D1%87%D0%B0_%D0%BF%D1%80%D1%83%D0%B4_%D0%A1%D0%B0%D0%B4%D0%BA%D0%B8.jpg?width=640","credit":"https://commons.wikimedia.org/wiki/File:%D0%A7%D0%B5%D1%81%D0%BC%D0%B5%D0%BD%D1%81%D0%BA%D0%B0%D1%8F_%D0%B4%D0%B0%D1%87%D0%B0_%D0%BF%D1%80%D1%83%D0%B4_%D0%A1%D0%B0%D0%B4%D0%BA%D0%B8.jpg","license":"https://creativecommons.org/licenses/by-sa/4.0/"}],"mem":[]},{"id":"t2","name":"Метро Текстильщики (линия 7)","district":"Текстильщики","year":1966,"era":"sov","type":"Здание","status":"Сохранилось","ll":[55.70889,37.73],"desc":"Станция открылась 31 декабря 1966 года. Для отделки путевых стен использовали стемалит — промышленное стекло.","source":"https://news.metro.ru/f716.html","photos":[{"y":2000,"k":"archive","cap":"Алексей Трошин · CC BY-SA 3.0","src":"https://commons.wikimedia.org/wiki/Special:FilePath/Tekstilshchiki.jpg?width=640","credit":"https://commons.wikimedia.org/wiki/File:Tekstilshchiki.jpg","license":"https://creativecommons.org/licenses/by-sa/3.0/"}],"mem":[]},{"id":"p1","name":"Николо-Перервинский монастырь","district":"Печатники","year":1623,"era":"old","type":"Храм","status":"Сохранилось","ll":[55.669578,37.719537],"desc":"Первое документальное упоминание относится к 1623 году. В 1991 году Никольский храм передали православной общине.","source":"https://sprav.moseparh.ru/org/1209","photos":[{"y":2018,"k":"modern","cap":"Jurfeld · CC BY-SA 4.0","src":"https://commons.wikimedia.org/wiki/Special:FilePath/St._Nicholas_Perervinsky_monastery_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%BE-%D0%9F%D0%B5%D1%80%D0%B5%D1%80%D0%B2%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B9_%D0%BC%D0%BE%D0%BD%D0%B0%D1%81%D1%82%D1%8B%D1%80%D1%8C.jpg?width=640","credit":"https://commons.wikimedia.org/wiki/File:St._Nicholas_Perervinsky_monastery_%D0%9D%D0%B8%D0%BA%D0%BE%D0%BB%D0%BE-%D0%9F%D0%B5%D1%80%D0%B5%D1%80%D0%B2%D0%B8%D0%BD%D1%81%D0%BA%D0%B8%D0%B9_%D0%BC%D0%BE%D0%BD%D0%B0%D1%81%D1%82%D1%8B%D1%80%D1%8C.jpg","license":"https://creativecommons.org/licenses/by-sa/4.0/"}],"mem":[]},{"id":"p2","name":"Метро Печатники (линия 10)","district":"Печатники","year":1995,"era":"90","type":"Здание","status":"Сохранилось","ll":[55.69285,37.728156],"desc":"Станция открылась 28 декабря 1995 года. В 2023 году появилась пересадка на Большую кольцевую линию.","source":"https://news.metro.ru/f1006.html","photos":[{"y":2006,"k":"archive","cap":"Sergey Rodovnichenko · CC BY-SA 2.0","src":"https://commons.wikimedia.org/wiki/Special:FilePath/Pechatniki_(Moscow_Metro).jpg?width=640","credit":"https://commons.wikimedia.org/wiki/File:Pechatniki_(Moscow_Metro).jpg","license":"https://creativecommons.org/licenses/by-sa/2.0/"}],"mem":[]},{"id":"s2","name":"Сухарева башня","district":"Остальная Москва","year":1695,"era":"old","type":"Здание","status":"Утрачено","ll":[55.77278,37.63222],"desc":"Башню построили в 1692–1695 годах. В 1934 году её разобрали. Метка показывает приблизительное историческое место.","source":"https://commons.wikimedia.org/wiki/Category:Suharev_Tower","photos":[{"y":1872,"k":"archive","cap":"А. К. Саврасов, картина · PD","src":"https://commons.wikimedia.org/wiki/Special:FilePath/Sukharev_Tower_in_Moscow_(Savrasov%2C_1872).jpg?width=640","credit":"https://commons.wikimedia.org/wiki/File:Sukharev_Tower_in_Moscow_(Savrasov%2C_1872).jpg","license":"https://creativecommons.org/publicdomain/mark/1.0/"}],"mem":[]},{"id":"s6","name":"ВДНХ","district":"Остальная Москва","year":1939,"era":"sov","type":"Парк","status":"Сохранилось","ll":[55.8265,37.6373],"desc":"Выставка открылась 1 августа 1939 года. В дальнейшем её павильоны и территория неоднократно менялись.","source":"https://vdnh.ru/visitors/about/","photos":[],"mem":[]},{"id":"t3","name":"Культурный центр «Москвич»","district":"Текстильщики","year":1977,"era":"sov","type":"Здание","status":"Перестроено","ll":[55.70778,37.73278],"desc":"Открылся в 1977 году как Дворец культуры АЗЛК. После реконструкции продолжает работать как культурный центр.","source":"https://www.vedomosti.ru/gorod/culturalcity/articles/tekstilschikah-otkrilsya-posle","photos":[],"mem":[]},{"id":"p3","name":"Курьяново","district":"Печатники","year":1950,"era":"sov","type":"Район","status":"Сохранилось","ll":[55.65361,37.69806],"desc":"Название микрорайона напоминает о бывшей деревне Курьяново. В 1950 году заработала Курьяновская станция аэрации. Метка ориентировочная, год относится к запуску станции.","source":"https://poraionu.ru/history-moscow/printers/","photos":[],"mem":[]},{"id":"l1","name":"Дворец Дурасова","district":"Люблино","year":1801,"era":"old","type":"Здание","status":"Сохранилось","ll":[55.688333,37.743333],"desc":"Главный дом усадьбы Люблино построен в начале XIX века. Его отличают круглая центральная часть и четыре выступающих корпуса.","source":"https://base.garant.ru/405600801/53f89421bbdaf741eb2d1ecc4ddb4c33/","photos":[],"mem":[]},{"id":"k1","name":"Церковь Вознесения в Коломенском","district":"Нагатинский Затон","year":1532,"era":"old","type":"Храм","status":"Сохранилось","ll":[55.6673,37.67076],"desc":"Каменный шатровый храм освящён в 1532 году. С 1994 года входит в список Всемирного наследия ЮНЕСКО.","source":"https://sobory.ru/article/?object=03324","photos":[],"mem":[]}];
 SAMPLE.forEach(function(p){p.sample=true});
 
 /* ---------- Хранилище (только в этом браузере) ---------- */
@@ -187,6 +187,8 @@ function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}ca
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 var userPlaces=load('hm_places',[]);
 var memories=load('hm_mem',{});
+var favorites=load("hm_fav",[]), extraPhotos=load("hm_photos",{});
+function photosOf(p){return p.photos.concat(extraPhotos[p.id]||[])}
 var allPlaces=function(){return SAMPLE.concat(userPlaces)};
 var find=function(id){return allPlaces().filter(function(p){return p.id===id})[0]};
 
@@ -199,7 +201,7 @@ function ph(year,kind,label){
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
 var src=function(ph0){return ph0.src||ph(ph0.y,ph0.k)};
-var thumbOf=function(p){var m=p.photos.filter(function(x){return x.k==='modern'})[0]||p.photos[0];return m?src(m):ph(p.year,'modern')};
+var thumbOf=function(p){var m=photosOf(p).filter(function(x){return x.k==='modern'})[0]||photosOf(p)[0];return m?src(m):ph(p.year,'modern')};
 var statusClass=function(s){return s==='Утрачено'?'lost':s==='Перестроено'?'re':'ok'};
 
 /* ---------- Фильтры ---------- */
@@ -222,8 +224,8 @@ function buildFilters(){
 function visible(){
   var q=F.q.trim().toLowerCase();
   return allPlaces().filter(function(p){
-    return (!$('#district').value||p.district===$('#district').value)&&F.era.has(p.era)&&F.type.has(p.type)&&F.status.has(p.status)
-      &&(!F.arch||p.photos.some(function(x){return x.k==='archive'}))
+    return (!$('#fFav').checked||favorites.indexOf(p.id)!==-1)&&(!$('#district').value||p.district===$('#district').value)&&F.era.has(p.era)&&F.type.has(p.type)&&F.status.has(p.status)
+      &&(!F.arch||photosOf(p).some(function(x){return x.k==='archive'}))
       &&(!q||(p.name+' '+(p.district||'')).toLowerCase().indexOf(q)>-1);
   });
 }
@@ -294,19 +296,21 @@ function render(){
     li.appendChild(b);ul.appendChild(li);
   });
 }
-$('#district').onchange=render;
+$('#district').onchange=function(){render();var v=visible();if(v.length===1)map.setView(v[0].ll,15);else if(v.length>1&&!offline)map.fitBounds(v.map(function(p){return p.ll}),{padding:[35,35],maxZoom:15});};
+$('#fFav').onchange=render;
+$('#closeSide').onclick=function(){document.body.classList.remove('side-open')};
 $('#q').oninput=function(e){F.q=e.target.value;render()};
 $('#fArch').onchange=function(e){F.arch=e.target.checked;render()};
 $('#reset').onclick=function(){
   F.era=new Set(ERAS.map(function(e){return e.id}));F.type=new Set(TYPES);F.status=new Set(STATUSES);F.arch=false;F.q='';
-  $('#district').value='';$('#q').value='';$('#fArch').checked=false;buildFilters();render();
+  $('#district').value='';$('#fFav').checked=false;$('#q').value='';$('#fArch').checked=false;buildFilters();render();
 };
 $('#openSide').onclick=function(){document.body.classList.toggle('side-open')};
 
 /* ---------- Карточка места ---------- */
 function openCard(id){
   var p=find(id);if(!p)return;sel=id;render();
-  var photos=p.photos.slice().sort(function(a,b){return a.y-b.y});
+  var photos=photosOf(p).slice().sort(function(a,b){return a.y-b.y});
   var era=eraById(p.era);
   var mems=(p.mem||[]).concat(memories[id]||[]);
   var c=$('#card');c.hidden=false;
@@ -316,11 +320,11 @@ function openCard(id){
    '<div class="thumbs" id="gthumbs"></div>'+ '<div id="credits" class="note" style="padding:8px"></div>'+
    '<div class="cbody">'+
     '<div class="meta"><span class="pill"><span class="dot" style="--c:'+era.c+'"></span>'+esc(era.name)+'</span><span class="pill">'+esc(p.type)+'</span><span class="pill '+statusClass(p.status)+'">'+esc(p.status)+'</span></div>'+
-    '<h2>'+esc(p.name)+'</h2>'+
+    '<h2>'+esc(p.name)+'</h2><p class="note">'+esc(p.district||'Москва')+'</p><div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn ghost" id="fav" type="button">'+(favorites.indexOf(p.id)!==-1?'★ В избранном':'☆ В избранное')+'</button><button class="btn ghost" id="share" type="button">Поделиться</button></div>'+
     '<p class="note">Год: '+p.year+'</p>'+
     '<p>'+esc(p.desc||'Описание пока не добавлено.')+'</p>'+
     (photos.length?'<h4>Слои времени</h4><ul class="tl">'+photos.map(function(x){return '<li><b>'+x.y+'</b><span>'+(x.k==='archive'?'Архив':'Современное')+(x.cap?' · '+esc(x.cap):'')+'</span></li>'}).join('')+'</ul>':'')+
-    '<h4>Впечатления</h4><div id="mems">'+(mems.length?mems.map(function(m){return '<div class="mem"><div>'+esc(m.text)+'</div><small>'+esc(m.name||'Аноним')+'</small></div>'}).join(''):'<p class="note">Пока никто не поделился. Станьте первым.</p>')+'</div>'+
+    '<h4>Фотографии</h4><form id="addPhoto"><div class="field"><label>Снимок с телефона<input id="newPhoto" type="file" accept="image/*" required></label></div><div class="row2"><div class="field"><label>Год<input id="newYear" type="number" min="1800" max="2100" value="'+new Date().getFullYear()+'" required></label></div><div class="field"><label>Тип<select id="newKind"><option value="modern">Современный</option><option value="archive">Архивный</option></select></label></div></div><button class="btn ghost" type="submit">Добавить фото</button><p class="note">Добавляйте свои снимки или материалы с разрешением на использование.</p></form><p><a href="https://commons.wikimedia.org/w/index.php?search='+encodeURIComponent(p.name+' Москва')+'&amp;title=Special:MediaSearch&amp;type=image">Поиск фотографий в Wikimedia Commons ↗</a></p><h4>Впечатления</h4><div id="mems">'+(mems.length?mems.map(function(m){return '<div class="mem"><div>'+esc(m.text)+'</div><small>'+esc(m.name||'Аноним')+'</small></div>'}).join(''):'<p class="note">Пока никто не поделился. Станьте первым.</p>')+'</div>'+
     '<form id="memForm" style="margin-top:10px"><div class="field"><label for="mt">Ваше впечатление или воспоминание</label><textarea id="mt" rows="3" required></textarea></div><div class="field"><label for="mn">Имя (необязательно)</label><input id="mn" type="text"></div><button class="btn" type="submit">Сохранить заметку</button><p class="note">Только на этом устройстве.</p></form>'+
     (p.sample?'<p class="note">Материалы: <a rel="noopener" href="'+esc(p.source)+'">источник истории</a>. '+(photos.length?'Автор и лицензия указаны под снимком.':'Фотографии ещё не добавлены.')+'</p>':'<p style="margin-top:14px"><button class="linkbtn" id="del" type="button">Удалить это место</button></p>')+
    '</div>';
@@ -337,6 +341,9 @@ $('#gmain').onerror=function(){this.onerror=null;this.src=ph(p.year,'modern')};
   });
   if(!photos.length)th.style.display='none';
   c.querySelector('.x').onclick=closeCard;
+$('#fav').onclick=function(){var i=favorites.indexOf(id);if(i===-1)favorites.push(id);else favorites.splice(i,1);save('hm_fav',favorites);openCard(id)};
+$('#share').onclick=function(){var t=p.name+' — '+p.year+'\n'+p.desc+'\nhttps://www.openstreetmap.org/?mlat='+p.ll[0]+'&mlon='+p.ll[1]+'#map=16/'+p.ll[0]+'/'+p.ll[1];if(navigator.share){navigator.share({text:t}).catch(function(){})}else if(navigator.userAgent.indexOf('MapSStoried/')!==-1){location.href='mapsstoried://share?text='+encodeURIComponent(t)}else{prompt('Скопируйте описание:',t)}};
+$('#addPhoto').onsubmit=function(e){e.preventDefault();var f=$('#newPhoto').files[0],y=Number($('#newYear').value),k=$('#newKind').value;if(!f)return;shrink(f,function(data){if(!data){alert('Не удалось открыть фото');return}var a=extraPhotos[id]||(extraPhotos[id]=[]);a.push({y:y,k:k,cap:'Личное фото',src:data});if(!save('hm_photos',extraPhotos)){a.pop();alert('Не хватает места');return}openCard(id)})};
   $('#memForm').onsubmit=function(e){
     e.preventDefault();
     var text=$('#mt').value.trim();if(!text)return;
@@ -349,6 +356,7 @@ $('#gmain').onerror=function(){this.onerror=null;this.src=ph(p.year,'modern')};
     userPlaces=userPlaces.filter(function(u){return u.id!==id});save('hm_places',userPlaces);closeCard();
   };
   map.flyTo(p.ll,Math.max(map.getZoom(),14),{duration:.6});
+  c.scrollTop=0;
 }
 function closeCard(){sel=null;$('#card').hidden=true;render()}
 
@@ -375,7 +383,7 @@ function shrink(file,cb){
 function form(ll){
   var d=$('#dlg');d.hidden=false;
   d.innerHTML='<form id="pf"><h3>Новое место</h3>'+
-   '<div class="field"><label for="pn">Название</label><input id="pn" required></div>'+
+   '<div class="field"><label>Район<select id="pdistrict">'+Array.from($('#district').options).filter(function(o){return o.value}).map(function(o){return '<option>'+esc(o.value)+'</option>'}).join('')+'</select></label></div><div class="field"><label for="pn">Название</label><input id="pn" required></div>'+
    '<div class="row2"><div class="field"><label for="py">Год</label><input id="py" type="number" min="800" max="2100" value="1950" required></div>'+
    '<div class="field"><label for="pt">Тип</label><select id="pt">'+TYPES.map(function(t){return '<option>'+t+'</option>'}).join('')+'</select></div></div>'+
    '<div class="field"><label for="ps">Состояние</label><select id="ps">'+STATUSES.map(function(t){return '<option>'+t+'</option>'}).join('')+'</select></div>'+
@@ -384,13 +392,14 @@ function form(ll){
    '<div class="field"><label for="pk">Снимок</label><select id="pk"><option value="archive">Архивный</option><option value="modern">Современный</option></select></div></div>'+
    '<div class="field"><label for="pfy">Год снимка</label><input id="pfy" type="number" min="1800" max="2100" value="1950"></div>'+
    '<div class="acts"><button class="btn ghost" type="button" id="pc">Отмена</button><button class="btn" type="submit">Сохранить</button></div></form>';
+  $('#pdistrict').value=$('#district').value||'Остальная Москва';
   $('#pc').onclick=function(){d.hidden=true};
   $('#py').oninput=function(){$('#pfy').value=$('#py').value};
   $('#pf').onsubmit=function(e){
     e.preventDefault();
     var year=parseInt($('#py').value,10),file=$('#pf1').files[0];
     function done(data){
-      var p={id:'u'+Date.now(),district:$('#district').value||'Остальная Москва',name:$('#pn').value.trim(),year:year,era:eraOf(year).id,type:$('#pt').value,status:$('#ps').value,ll:[ll.lat,ll.lng],desc:$('#pd').value.trim(),photos:[],mem:[]};
+      var p={id:'u'+Date.now(),district:$('#pdistrict').value,name:$('#pn').value.trim(),year:year,era:eraOf(year).id,type:$('#pt').value,status:$('#ps').value,ll:[ll.lat,ll.lng],desc:$('#pd').value.trim(),photos:[],mem:[]};
       if(data)p.photos.push({y:parseInt($('#pfy').value,10)||year,k:$('#pk').value,cap:'',src:data});
       userPlaces.push(p);
       if(!save('hm_places',userPlaces)){userPlaces.pop();alert('Не хватило места в браузере. Попробуйте фото поменьше.');return}
