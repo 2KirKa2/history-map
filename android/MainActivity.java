@@ -14,7 +14,7 @@ public class MainActivity extends Activity {
   w.getSettings().setDomStorageEnabled(true);
   w.getSettings().setAllowFileAccess(false);
   w.getSettings().setAllowContentAccess(true);
-  w.getSettings().setUserAgentString(w.getSettings().getUserAgentString()+" MapSStoried/1.1");
+  w.getSettings().setUserAgentString(w.getSettings().getUserAgentString()+" MapSStoried/1.2");
   w.setWebViewClient(new WebViewClient(){
    @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
     Uri u=r.getUrl();
@@ -26,6 +26,9 @@ public class MainActivity extends Activity {
    }
    @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){
     if("appassets.androidplatform.net".equals(r.getUrl().getHost()))return false;
+    if("mapsstoried".equals(r.getUrl().getScheme()) && "share".equals(r.getUrl().getHost())){
+     Intent send=new Intent(Intent.ACTION_SEND);send.setType("text/plain");send.putExtra(Intent.EXTRA_TEXT,r.getUrl().getQueryParameter("text"));startActivity(Intent.createChooser(send,"Поделиться местом"));return true;
+    }
     if("https".equals(r.getUrl().getScheme()))try{startActivity(new Intent(Intent.ACTION_VIEW,r.getUrl()));}catch(Exception e){}
     return true;
    }
