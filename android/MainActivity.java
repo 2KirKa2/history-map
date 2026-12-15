@@ -9,17 +9,18 @@ public class MainActivity extends Activity {
  WebView w; ValueCallback<Uri[]> chooser;
  @Override public void onCreate(Bundle b){
   super.onCreate(b);
-  w=new WebView(this); setContentView(w);
+  w=new WebView(this); w.setBackgroundColor(0xFFF3F4F2); setContentView(w);
   w.getSettings().setJavaScriptEnabled(true);
   w.getSettings().setDomStorageEnabled(true);
   w.getSettings().setAllowFileAccess(false);
   w.getSettings().setAllowContentAccess(true);
-  w.getSettings().setUserAgentString(w.getSettings().getUserAgentString()+" MapSStoried/1.0");
+  w.getSettings().setUserAgentString(w.getSettings().getUserAgentString()+" MapSStoried/1.1");
   w.setWebViewClient(new WebViewClient(){
    @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
     Uri u=r.getUrl();
-    if("appassets.androidplatform.net".equals(u.getHost()) && "/index.html".equals(u.getPath())){
-     try{return new WebResourceResponse("text/html","UTF-8",getAssets().open("index.html"));}catch(IOException e){}
+    if("appassets.androidplatform.net".equals(u.getHost())){
+     String p=u.getPath();
+     if("/index.html".equals(p)||"/leaflet.js".equals(p)||"/leaflet.css".equals(p))try{return new WebResourceResponse(p.endsWith(".js")?"application/javascript":p.endsWith(".css")?"text/css":"text/html","UTF-8",getAssets().open(p.substring(1)));}catch(IOException e){}
     }
     return null;
    }
