@@ -18,15 +18,9 @@
   --f-body:"Golos Text",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --f-head:"PT Serif",Georgia,"Times New Roman",serif;
 }
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#121615; --panel:#1a2120; --ink:#e7ece9; --muted:#9aa6a1; --line:#2a3331;
-    --accent:#6dbdb5; --accent-ink:#0e1918; --soft:#232c2a;
-    --era-old:#d99a3a; --era-sov:#e2685a; --era-90:#43b5ae; --era-now:#7b93f2;
-    --shadow:0 6px 24px rgba(0,0,0,.5);
-  }
-}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:light}
 html,body{height:100%;margin:0}
 body{font:14px/1.5 var(--f-body);color:var(--ink);background:var(--bg);overflow:hidden}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -121,7 +115,11 @@ button{cursor:pointer}
   body.side-open .side{transform:none}
   .openside{display:block}
   .modes{left:auto;right:12px;transform:none}
-  .modes button{padding:6px 9px}
+  .modes button{padding:6px 8px}
+  .modes{top:12px;right:8px;max-width:calc(100% - 104px)}
+  .openside{left:8px}
+  .card{bottom:0}
+  .stage{height:100%;width:100%}
   .card{top:auto;left:0;right:0;bottom:0;width:auto;max-width:none;max-height:62%;border-radius:14px 14px 0 0}
   .legend{display:none}
 }
@@ -148,8 +146,8 @@ button{cursor:pointer}
   </aside>
 
   <main class="stage">
-    <div id="map"></div>
-    <button class="btn ghost openside" id="openSide" type="button" style="background:var(--panel)">Фильтры</button>
+    <div id="map"></div><div id="mapNotice" hidden style="position:absolute;top:66px;left:12px;right:12px;z-index:790;padding:10px;background:#fff;border:1px solid #dce0dd;border-radius:8px;color:#1b2321">Карта не загрузилась. Проверьте интернет. Список мест доступен в меню.</div>
+    <button class="btn ghost openside" id="openSide" type="button" style="background:var(--panel)">Места</button>
     <div class="modes" role="group" aria-label="Слой карты">
       <button type="button" data-mode="map" aria-pressed="true">Схема</button>
       <button type="button" id="moscow">Москва</button><button type="button" id="archive">Спутник ↗</button>
@@ -231,10 +229,14 @@ function visible(){
 }
 
 /* ---------- Карта ---------- */
+var offline=typeof L==='undefined';
+if(offline){var noop=function(){return this};var stub={on:noop,addTo:noop,clearLayers:noop,setView:noop,flyTo:noop,getZoom:function(){return 13},getSize:function(){return {x:0,y:0}},getPane:function(){return {style:{}}},createPane:function(){return {style:{}}},hasLayer:function(){return false},removeLayer:noop,dragging:{enable:noop,disable:noop}};window.L={map:function(){return stub},control:{zoom:function(){return stub}},tileLayer:function(){return stub},layerGroup:function(){return stub},divIcon:function(){return {}},marker:function(){return stub}};$('#mapNotice').hidden=false;document.body.classList.add('side-open');}
 var map=L.map('map',{zoomControl:false,center:[55.695,37.728],zoom:13,minZoom:3});
 L.control.zoom({position:'bottomright'}).addTo(map);
 map.createPane('satPane').style.zIndex=250;
 var osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
+osm.on('tileerror',function(){ $('#mapNotice').hidden=false; });
+osm.on('tileload',function(){ $('#mapNotice').hidden=true; });
 var sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,pane:'satPane',attribution:'Esri, Maxar, Earthstar Geographics'});
 var group=L.layerGroup().addTo(map);
 var sel=null, mode='map', frac=.5;
@@ -320,10 +322,10 @@ function openCard(id){
     (photos.length?'<h4>Слои времени</h4><ul class="tl">'+photos.map(function(x){return '<li><b>'+x.y+'</b><span>'+(x.k==='archive'?'Архив':'Современное')+(x.cap?' · '+esc(x.cap):'')+'</span></li>'}).join('')+'</ul>':'')+
     '<h4>Впечатления</h4><div id="mems">'+(mems.length?mems.map(function(m){return '<div class="mem"><div>'+esc(m.text)+'</div><small>'+esc(m.name||'Аноним')+'</small></div>'}).join(''):'<p class="note">Пока никто не поделился. Станьте первым.</p>')+'</div>'+
     '<form id="memForm" style="margin-top:10px"><div class="field"><label for="mt">Ваше впечатление или воспоминание</label><textarea id="mt" rows="3" required></textarea></div><div class="field"><label for="mn">Имя (необязательно)</label><input id="mn" type="text"></div><button class="btn" type="submit">Сохранить заметку</button><p class="note">Только на этом устройстве.</p></form>'+
-    (p.sample?'<p class="note">Материалы: <a target="_blank" rel="noopener" href="'+esc(p.source)+'">источник истории</a>. '+(photos.length?'Автор и лицензия указаны под снимком.':'Фотографии ещё не добавлены.')+'</p>':'<p style="margin-top:14px"><button class="linkbtn" id="del" type="button">Удалить это место</button></p>')+
+    (p.sample?'<p class="note">Материалы: <a rel="noopener" href="'+esc(p.source)+'">источник истории</a>. '+(photos.length?'Автор и лицензия указаны под снимком.':'Фотографии ещё не добавлены.')+'</p>':'<p style="margin-top:14px"><button class="linkbtn" id="del" type="button">Удалить это место</button></p>')+
    '</div>';
   var th=$('#gthumbs');
-function credit(x){$('#credits').innerHTML=x&&x.credit?'<a target="_blank" rel="noopener" href="'+esc(x.credit)+'">'+esc(x.cap)+'</a> · <a target="_blank" rel="noopener" href="'+esc(x.license)+'">Лицензия</a>':'';}
+function credit(x){$('#credits').innerHTML=x&&x.credit?'<a rel="noopener" href="'+esc(x.credit)+'">'+esc(x.cap)+'</a> · <a rel="noopener" href="'+esc(x.license)+'">Лицензия</a>':'';}
 credit(photos[photos.length-1]);
 $('#gmain').onerror=function(){this.onerror=null;this.src=ph(p.year,'modern')};
   photos.forEach(function(x,i){
@@ -339,7 +341,7 @@ $('#gmain').onerror=function(){this.onerror=null;this.src=ph(p.year,'modern')};
     e.preventDefault();
     var text=$('#mt').value.trim();if(!text)return;
     (memories[id]=memories[id]||[]).push({name:$('#mn').value.trim(),text:text,t:Date.now()});
-    save('hm_mem',memories);openCard(id);
+    if(!save('hm_mem',memories)){memories[id].pop();alert('Не удалось сохранить заметку.');return}openCard(id);
   };
   var del=$('#del');
   if(del)del.onclick=function(){
@@ -353,7 +355,7 @@ function closeCard(){sel=null;$('#card').hidden=true;render()}
 /* ---------- Добавление места ---------- */
 var picking=false;
 function pick(on){picking=on;$('#banner').hidden=!on;$('#map').style.cursor=on?'crosshair':'';if(on)document.body.classList.remove('side-open')}
-$('#addBtn').onclick=function(){pick(true)};
+$('#addBtn').onclick=function(){if(offline){alert('Для выбора точки нужна карта. Проверьте интернет и перезапустите приложение.');return}pick(true)};
 $('#cancelPick').onclick=function(){pick(false)};
 map.on('click',function(e){if(picking){pick(false);form(e.latlng)}});
 
@@ -401,7 +403,7 @@ function form(ll){
 /* ---------- Старт ---------- */
 buildFilters();setMode('map');render();
 $('#moscow').onclick=function(){map.setView([55.7558,37.6173],10)};
-$('#archive').onclick=function(){window.open('https://worldview.earthdata.nasa.gov/?v=37.42,55.55,37.95,55.95','_blank')};
+$('#archive').onclick=function(){location.href='https://worldview.earthdata.nasa.gov/?v=37.42,55.55,37.95,55.95'};
 window.addEventListener('keydown',function(e){if(e.key==='Escape'){pick(false);$('#dlg').hidden=true}});
 })();
 </script>
