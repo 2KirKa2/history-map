@@ -15,12 +15,13 @@ public class MainActivity extends Activity {
   w.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
   w.getSettings().setAllowFileAccess(false);
   w.getSettings().setAllowContentAccess(true);
-  w.getSettings().setUserAgentString(w.getSettings().getUserAgentString()+" MapSStoried/1.9");
+  w.getSettings().setUserAgentString(w.getSettings().getUserAgentString()+" MapSStoried/2.0");
   w.setWebViewClient(new WebViewClient(){
    @Override public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){
     Uri u=r.getUrl();
     if("appassets.androidplatform.net".equals(u.getHost())){
      String p=u.getPath();
+     if(p!=null && p.matches("/photos/[a-zA-Z0-9-]+\\.(jpg|png)"))try{return new WebResourceResponse(p.endsWith(".png")?"image/png":"image/jpeg",null,getAssets().open(p.substring(1)));}catch(IOException e){}
      if("/index.html".equals(p)||"/leaflet.js".equals(p)||"/leaflet.css".equals(p))try{return new WebResourceResponse(p.endsWith(".js")?"application/javascript":p.endsWith(".css")?"text/css":"text/html","UTF-8",getAssets().open(p.substring(1)));}catch(IOException e){}
     }
     return null;
