@@ -446,13 +446,22 @@ function openCard(id){
    '</div>';
   var th=$('#gthumbs');
 function credit(x){$('#credits').innerHTML=x&&x.credit?'<a rel="noopener" href="'+esc(x.credit)+'">'+esc(x.cap)+'</a> · <a rel="noopener" href="'+esc(x.license)+'">Лицензия</a>':'';}
-credit(photos[photos.length-1]);
-$('#gmain').onerror=function(){this.onerror=null;this.src=ph(p.year||'?', 'modern')};
+function showPhoto(x){
+ var img=$('#gmain'), fallback=ph(p.year||'?', 'modern');
+ credit(x);
+ img.onerror=function(){
+  if(x&&x.src&&img.src!==x.src){img.onerror=function(){this.onerror=null;this.src=fallback};img.src=x.src}
+  else{this.onerror=null;this.src=fallback}
+ };
+ img.src=x?src(x):fallback;
+}
+showPhoto(photos[photos.length-1]);
   photos.forEach(function(x,i){
     var b=document.createElement('button');b.type='button';b.className='thumb';
     b.setAttribute('aria-current',i===photos.length-1);
     b.innerHTML='<img loading="lazy" alt="" src="'+esc(src(x))+'">'+(x.y||'Без даты');
-    b.onclick=function(){$('#gmain').src=src(x);credit(x);th.querySelectorAll('.thumb').forEach(function(t){t.setAttribute('aria-current','false')});b.setAttribute('aria-current','true')};
+    b.querySelector('img').onerror=function(){this.onerror=null;this.src=ph(x.y||'?',x.k)};
+    b.onclick=function(){showPhoto(x);th.querySelectorAll('.thumb').forEach(function(t){t.setAttribute('aria-current','false')});b.setAttribute('aria-current','true')};
     th.appendChild(b);
   });
   if(!photos.length)th.style.display='none';
