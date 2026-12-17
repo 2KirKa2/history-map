@@ -313,7 +313,7 @@ var ArchiveGrid=offline?null:L.GridLayer.extend({
  initialize:function(url,options){this.template=url;L.setOptions(this,options);},
  createTile:function(coords,done){
   var box=document.createElement('div'),image=document.createElement('img'),self=this,depth=0,ended=false,timer=null;
-  box.style.overflow='hidden';box.style.background='transparent';box.style.position='relative';
+  box.style.overflow='hidden';box.style.background='transparent';
   image.alt='';image.draggable=false;image.style.position='absolute';image.style.maxWidth='none';image.style.maxHeight='none';image.style.pointerEvents='none';
   box.appendChild(image);
   function finish(error){if(ended)return;ended=true;clearTimeout(timer);image.onload=image.onerror=null;box.cancelArchive=null;done(error,box)}
@@ -401,7 +401,7 @@ function setMode(m){
  removeHistory();document.querySelectorAll('.modes button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.mode===m)});
  if(m==='sat'){map.hasLayer(osm)&&map.removeLayer(osm);map.hasLayer(sat)||sat.addTo(map)}
  else{map.hasLayer(sat)&&map.removeLayer(sat);if(m!=='history'||$('#modernBase').checked){map.hasLayer(osm)||osm.addTo(map)}else if(map.hasLayer(osm))map.removeLayer(osm)}
- if(m==='history'){map.invalidateSize({pan:false});loadHistory()}
+ if(m==='history'){if(!offline)map.invalidateSize({pan:false});loadHistory()}
  $('#swipe').style.display='none';$('#lblL').style.display=$('#lblR').style.display='none';render();
 }
 function clip(){
