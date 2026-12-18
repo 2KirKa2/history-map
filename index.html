@@ -151,13 +151,19 @@ body.history-mode #map{background:#e8e7e2}
 .fastPin,.clusterPin{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;box-sizing:border-box;font-size:10px;font-weight:700;background:#fff;color:#162322;border:2px solid var(--c,#1f5f5b);box-shadow:0 1px 3px #0003}
 .fastPin.selected{border-width:3px;background:#1f5f5b;color:white;transform:scale(1.15)}
 .clusterPin{background:#1f5f5b;color:white;border:2px solid white;font-size:14px}
-.historySections section{border-left:2px solid var(--line);padding-left:12px;margin:12px 0 18px}.historySections h3{margin:0 0 4px;color:var(--accent);font-size:14px}.historySections p{margin:0;line-height:1.6}.historySections{overflow-wrap:anywhere}</style>
+.historySections section{border-left:2px solid var(--line);padding-left:12px;margin:12px 0 18px}.historySections h3{margin:0 0 4px;color:var(--accent);font-size:14px}.historySections p{margin:0;line-height:1.6}.historySections{overflow-wrap:anywhere}#mapCredits{position:absolute;bottom:0;right:0;z-index:790;max-width:100%;padding:2px 6px;background:rgba(255,255,255,.92);color:#35413f;font:10px/1.3 system-ui,sans-serif;box-sizing:border-box;overflow-wrap:anywhere;text-align:right}
+#mapCredits a{color:#245e61;text-decoration:none}
+#mapCredits a:focus-visible{outline:2px solid #245e61}
+.leaflet-bottom.leaflet-right{bottom:22px}
+#historyPanel{bottom:48px}
+@media(max-width:820px){#historyPanel{bottom:48px}body.history-mode .leaflet-control-zoom{margin-bottom:0}}
+</style>
 </head>
 <body>
 <div class="app">
   <aside class="side" id="side">
     <header>
-      <h1 class="brand">MapSStoried <small style="font:12px system-ui;color:var(--muted)">2.3</small></h1><button id="closeSide" class="linkbtn" type="button" style="float:right">К карте ×</button>
+      <h1 class="brand">MapSStoried <small style="font:12px system-ui;color:var(--muted)">2.4</small></h1><button id="closeSide" class="linkbtn" type="button" style="float:right">К карте ×</button>
       <p class="tag">Архивные снимки, спутник и личные впечатления на одной карте</p>
     </header>
     <input id="q" class="search" type="search" placeholder="Найти место" aria-label="Поиск по названию">
@@ -173,7 +179,7 @@ body.history-mode #map{background:#e8e7e2}
   </aside>
 
   <main class="stage">
-    <div id="map"></div><div id="mapNotice" hidden style="position:absolute;top:66px;left:12px;right:12px;z-index:790;padding:10px;background:#fff;border:1px solid #dce0dd;border-radius:8px;color:#1b2321">Карта не загрузилась. Проверьте интернет. Список мест доступен в меню.</div>
+    <div id="map"></div><div id="mapCredits" aria-label="Источники карты"><span id="creditLine"></span></div><div id="mapNotice" hidden style="position:absolute;top:66px;left:12px;right:12px;z-index:790;padding:10px;background:#fff;border:1px solid #dce0dd;border-radius:8px;color:#1b2321">Карта не загрузилась. Проверьте интернет. Список мест доступен в меню.</div>
     <button class="btn ghost openside" id="openSide" type="button" style="background:var(--panel)">Места</button>
     <div class="modes" role="group" aria-label="Слой карты">
       <button type="button" data-mode="map" aria-pressed="true">Схема</button>
@@ -267,16 +273,18 @@ function visible(){
 /* ---------- Карта ---------- */
 var offline=typeof L==='undefined';
 if(offline){var noop=function(){return this};var stub={on:noop,addTo:noop,clearLayers:noop,setView:noop,flyTo:noop,getZoom:function(){return 13},getSize:function(){return {x:0,y:0}},getPane:function(){return {style:{}}},createPane:function(){return {style:{}}},hasLayer:function(){return false},removeLayer:noop,dragging:{enable:noop,disable:noop}};window.L={map:function(){return stub},control:{zoom:function(){return stub}},tileLayer:function(){return stub},layerGroup:function(){return stub},divIcon:function(){return {}},marker:function(){return stub}};$('#mapNotice').hidden=false;document.body.classList.add('side-open');}
-var map=L.map('map',{zoomControl:false,center:[55.695,37.728],zoom:13,minZoom:3,zoomAnimation:true,fadeAnimation:true,markerZoomAnimation:false,maxZoom:19});
+var map=L.map('map',{zoomControl:false,attributionControl:false,center:[55.695,37.728],zoom:13,minZoom:3,zoomAnimation:true,fadeAnimation:true,markerZoomAnimation:false,maxZoom:19});
 L.control.zoom({position:'bottomright'}).addTo(map);
 map.createPane('satPane').style.zIndex=250;
 map.createPane('historyPane').style.zIndex=260;
 map.getPane('historyPane').style.pointerEvents='none';
 var osm=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,updateWhenIdle:false,updateInterval:180,keepBuffer:2,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'});
-osm.on('tileerror',function(){ if(mode!=='history')$('#mapNotice').hidden=false; });
-osm.on('tileload',function(){ $('#mapNotice').hidden=true; });
+osm.on('tileerror',function(){ if(mode==='map'){$('#mapNotice').textContent='Карта не загрузилась. Проверьте подключение к интернету.';$('#mapNotice').hidden=false} });
+osm.on('tileload',function(){ if(mode==='map')$('#mapNotice').hidden=true; });
 var sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,updateWhenIdle:false,updateInterval:180,keepBuffer:2,pane:'satPane',attribution:'Esri, Maxar, Earthstar Geographics'});
 var group=L.layerGroup().addTo(map);
+sat.on('tileerror',function(){if(mode==='sat'){$('#mapNotice').textContent='Спутниковые снимки не загрузились. Проверьте интернет или выберите «Схема».';$('#mapNotice').hidden=false}});
+sat.on('tileload',function(){if(mode==='sat')$('#mapNotice').hidden=true});
 var historyLayer=null, historyErrors=0, historyLoaded=0, historyTimer=null, activeHistory='', archiveTiles=[], coverageLayer=null, historyViewTimer=null;
 var archives={
  a1912:{title:'План Москвы 1912 года. Привязка приблизительная, за пределами плана данных нет.',center:[55.75,37.63],zoom:12,items:[[2108,'План Москвы 1912','Moscow_map_1912.jpg',[55.6798,37.5205,55.8638,37.7443],14]]},
@@ -301,7 +309,7 @@ var archives={
 };
 function historyDate(){return $('#historyYear').value==='daily'?$('#historyDay').value:$('#historyYear').value}
 function historyName(){return $('#historyYear').value==='daily'?'MODIS_Terra_CorrectedReflectance_TrueColor':'Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual'}
-function removeHistory(){clearTimeout(historyTimer);clearTimeout(historyViewTimer);if(historyLayer){archiveTiles.forEach(function(t){t.off('loading');t.off('tileload');t.off('tileerror');t.off('load')});map.removeLayer(historyLayer);archiveTiles.forEach(function(t){t.off()});historyLayer=null;}if(coverageLayer){map.removeLayer(coverageLayer);coverageLayer=null;}archiveTiles=[];activeHistory='';map.getPane('historyPane').style.opacity='1';}
+function removeHistory(){clearTimeout(historyTimer);clearTimeout(historyViewTimer);if(historyLayer){var old=historyLayer;historyLayer=null;map.removeLayer(old);archiveTiles.forEach(function(t){if(map.hasLayer(t))map.removeLayer(t);t.off()});}if(coverageLayer){map.removeLayer(coverageLayer);coverageLayer=null;}archiveTiles=[];activeHistory='';map.getPane('historyPane').style.opacity='1';}
 function syncBase(){if(mode==='history'){if($('#modernBase').checked){map.hasLayer(osm)||osm.addTo(map)}else if(map.hasLayer(osm))map.removeLayer(osm);}}
 function coverageBounds(v){return [[v[0],v[1]],[v[2],v[3]]]}
 // Crop a coarser tile when a historic provider has no image at the requested zoom.
@@ -346,6 +354,8 @@ function addArchiveGrid(tiles,url,opts){
  }
 }
 function loadHistory(force){
+ if(mode!=='history')return;
+ updateMapCredits();
  var choice=$('#historyYear').value, info=archives[choice], daily=choice==='daily',date=historyDate();
  document.querySelectorAll('#historyYears button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.year===choice))});
  $('#historyDayWrap').hidden=!daily;$('#worldviewLink').hidden=!!info;$('#showCoverage').hidden=!info;
@@ -358,7 +368,7 @@ function loadHistory(force){
  if(info){
   info.items.forEach(function(item){
    var link=document.createElement('a');link.textContent=item[1]+' · Wikimedia Commons';link.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(item[2]);$('#archiveSources').appendChild(link);
-   addArchiveGrid(tiles,'https://warper.wmflabs.org/maps/tile/'+item[0]+'/{z}/{x}/{y}.png',{bounds:coverageBounds(item[3]),minZoom:3,maxNativeZoom:item[4],attribution:'<a href="https://warper.wmflabs.org/maps/'+item[0]+'">Wikimaps Warper</a> / Wikimedia Commons'});
+   addArchiveGrid(tiles,'https://warper.wmflabs.org/maps/tile/'+item[0]+'/{z}/{x}/{y}.png',{bounds:coverageBounds(item[3]),minZoom:3,maxNativeZoom:item[4],attribution:'Wikimaps Warper / Wikimedia Commons'});
   });
  }else{
   var url='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'+historyName()+'/default/'+date+'/GoogleMapsCompatible_Level'+(daily?'9':'12')+'/{z}/{y}/{x}.jpg';
@@ -385,8 +395,8 @@ function loadHistory(force){
 function updateWorldview(){if(offline||archives[$('#historyYear').value])return;var b=map.getBounds();$('#worldviewLink').href='https://worldview.earthdata.nasa.gov/?v='+[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(function(x){return x.toFixed(5)}).join(',')+'&l='+historyName()+'&t='+historyDate()+'T00:00:00Z';}
 $('#historyYear').onchange=function(){loadHistory()};$('#historyDay').onchange=function(){loadHistory()};
 document.querySelectorAll('#historyYears button').forEach(function(b){b.onclick=function(){$('#historyYear').value=b.dataset.year;loadHistory()}});
-$('#historyOpacity').oninput=function(){var op=Number(this.value)/100;if(op<100){$('#modernBase').checked=true;syncBase()}map.getPane('historyPane').style.opacity=String(op)};
-$('#modernBase').onchange=syncBase;$('#retryHistory').onclick=function(){loadHistory(true)};
+$('#historyOpacity').oninput=function(){var op=Number(this.value)/100;if(op<100){$('#modernBase').checked=true;syncBase();updateMapCredits()}map.getPane('historyPane').style.opacity=String(op)};
+$('#modernBase').onchange=function(){syncBase();updateMapCredits()};$('#retryHistory').onclick=function(){loadHistory(true)};
 $('#showCoverage').onclick=function(){if(offline)return;var info=archives[$('#historyYear').value];if(!info)return;if(coverageLayer)map.removeLayer(coverageLayer);coverageLayer=L.layerGroup(info.items.map(function(item){return L.rectangle(coverageBounds(item[3]),{color:'#1f5f5b',weight:2,fill:false,interactive:false,dashArray:'6 5'})})).addTo(map);map.setView(info.center,info.zoom);$('#historyPanel').hidden=true;$('#historyExpand').hidden=false};
 $('#historyPins').onchange=render;
 $('#closeHistory').onclick=function(){$('#historyPanel').hidden=true;$('#historyExpand').hidden=false};
@@ -395,9 +405,16 @@ $('#homeMap').onclick=function(){map.setView([55.695,37.728],13)};
 map.on('moveend',function(){updateWorldview();if(mode==='history'&&historyLayer&&historyLayer._statusRefresh)historyLayer._statusRefresh()});
 var sel=null, mode='map', frac=.5;
 
+function updateMapCredits(){
+ var osmCredit='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+ var satCredit='Esri · Maxar · Earthstar Geographics';
+ var archiveCredit=archives[$('#historyYear').value]?'<a href="https://commons.wikimedia.org/">Wikimedia Commons</a> · Wikimaps Warper':'NASA GIBS · USGS';
+ var line=mode==='history'?archiveCredit+($('#modernBase').checked?' · '+osmCredit:''):mode==='sat'?satCredit:osmCredit;
+ $('#creditLine').innerHTML=line;
+}
 function setMode(m){
  if(mode===m&&m==='history'&&historyLayer){$('#historyPanel').hidden=false;$('#historyExpand').hidden=true;return}
- mode=m;$('#historyPanel').hidden=m!=='history';$('#historyExpand').hidden=true;document.body.classList.toggle('history-mode',m==='history');
+ mode=m;updateMapCredits();$('#mapNotice').hidden=true;$('#historyPanel').hidden=m!=='history';$('#historyExpand').hidden=true;document.body.classList.toggle('history-mode',m==='history');
  removeHistory();document.querySelectorAll('.modes button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.mode===m)});
  if(m==='sat'){map.hasLayer(osm)&&map.removeLayer(osm);map.hasLayer(sat)||sat.addTo(map)}
  else{map.hasLayer(sat)&&map.removeLayer(sat);if(m!=='history'||$('#modernBase').checked){map.hasLayer(osm)||osm.addTo(map)}else if(map.hasLayer(osm))map.removeLayer(osm)}
