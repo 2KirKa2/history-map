@@ -49,7 +49,7 @@ public class MainActivity extends Activity {
   try{
    java.net.URL url=new java.net.URL(source);
    if(!"https".equals(url.getProtocol()) || !"commons.wikimedia.org".equals(url.getHost()) || !url.getPath().startsWith("/wiki/Special:FilePath/"))return null;
-   String cacheKey=java.util.UUID.nameUUIDFromBytes(source.getBytes("UTF-8")).function function toString() { [native code] }() { [native code] }();
+   String cacheKey=java.util.UUID.nameUUIDFromBytes(source.getBytes("UTF-8")).toString();
    File cacheDirectory=new File(getFilesDir(),"photo-cache");cacheDirectory.mkdirs();
    File file=new File(cacheDirectory,cacheKey+".jpg");
    if(file.isFile()&&file.length()>0)return new WebResourceResponse("image/jpeg",null,new FileInputStream(file));
