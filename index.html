@@ -1086,83 +1086,205 @@ async function getCommonsPhotos(p){
  if(out.length)photoResults.set(p.id,out);return out;
 }
 function openCard(id){
-  var p=find(id);if(!p)return;sel=id;render();
-  var photos=photosOf(p).slice().sort(function(a,b){return a.y-b.y});
-  var era=eraById(p.era);
-  var mems=(p.mem||[]).concat(memories[id]||[]);
-  var c=$('#card');c.hidden=false;
-  c.innerHTML=
+  var place=find(id);
+  if(!place)return;
+  sel=id;
+  render();
+  var photos=photosOf(place).slice().sort(function(a,b){return a.y-b.y});
+  var era=eraById(place.era);
+  var mems=(place.mem||[]).concat(memories[id]||[]);
+  var card=$('#card');
+  card.hidden=false;
+  card.innerHTML=
    '<button class="x" type="button" aria-label="Закрыть">&times;</button>'+
-   '<img class="gal-main" id="gmain" alt="'+esc(p.name)+'" src="'+(photos.length?esc(src(photos[photos.length-1])):ph(p.year||'?', 'modern'))+'">'+
+   '<img class="gal-main" id="gmain" alt="'+esc(place.name)+'" src="'+(photos.length?esc(src(photos[photos.length-1])):ph(place.year||'?', 'modern'))+'">'+
    '<div class="thumbs" id="gthumbs"></div>'+ '<div id="credits" class="note" style="padding:8px"></div>'+
    '<div class="cbody">'+
-    '<div class="meta"><span class="pill"><span class="dot" style="--c:'+era.c+'"></span>'+esc(era.name)+'</span><span class="pill">'+esc(p.type)+'</span><span class="pill '+statusClass(p.status)+'">'+esc(p.status)+'</span></div>'+
-    '<h2>'+esc(p.name)+'</h2><p class="note">'+esc(p.locality?(p.locality+' · '+p.region):(p.district||'Москва'))+'</p><div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn ghost" id="fav" type="button">'+(favorites.indexOf(p.id)!==-1?'★ В избранном':'☆ В избранное')+'</button><button class="btn ghost" id="share" type="button">Поделиться</button></div>'+
-    '<p class="note">'+(p.address?esc(p.address)+' · ':'')+(p.year?'Год: '+p.year:'Год уточняется')+(p.approx?' · метка ориентировочная':'')+(!p.ll?' · координаты уточняются':'')+'</p>'+
-    historyText(p)+(p.timeline&&p.timeline.length?'<h4>История</h4><ul class="tl">'+p.timeline.map(function(e){return '<li><b>'+e[0]+'</b><a href="'+esc(e[2])+'">'+esc(e[1])+'</a></li>'}).join('')+'</ul>':'')+(p.archiveLinks&&p.archiveLinks.length?'<h4>Архивные фотографии</h4>'+p.archiveLinks.map(function(e){return '<p><a href="'+esc(e[2])+'">'+esc(e[0]+' — '+e[1])+'</a></p>'}).join(''):'')+
+    '<div class="meta"><span class="pill"><span class="dot" style="--c:'+era.c+'"></span>'+esc(era.name)+'</span><span class="pill">'+esc(place.type)+'</span><span class="pill '+statusClass(place.status)+'">'+esc(place.status)+'</span></div>'+
+    '<h2>'+esc(place.name)+'</h2><p class="note">'+esc(place.locality?(place.locality+' · '+place.region):(place.district||'Москва'))+'</p><div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn ghost" id="fav" type="button">'+(favorites.indexOf(place.id)!==-1?'★ В избранном':'☆ В избранное')+'</button><button class="btn ghost" id="share" type="button">Поделиться</button></div>'+
+    '<p class="note">'+(place.address?esc(place.address)+' · ':'')+(place.year?'Год: '+place.year:'Год уточняется')+(place.approx?' · метка ориентировочная':'')+(!place.ll?' · координаты уточняются':'')+'</p>'+
+    historyText(place)+(place.timeline&&place.timeline.length?'<h4>История</h4><ul class="tl">'+place.timeline.map(function(e){return '<li><b>'+e[0]+'</b><a href="'+esc(e[2])+'">'+esc(e[1])+'</a></li>'}).join('')+'</ul>':'')+(place.archiveLinks&&place.archiveLinks.length?'<h4>Архивные фотографии</h4>'+place.archiveLinks.map(function(e){return '<p><a href="'+esc(e[2])+'">'+esc(e[0]+' — '+e[1])+'</a></p>'}).join(''):'')+
     (photos.length?'<h4>Слои времени</h4><ul class="tl">'+photos.map(function(x){return '<li><b>'+(x.y||'—')+'</b><span>'+(x.k==='archive'?'Архив':x.k==='modern'?'Современное':'Дата не установлена')+(x.cap?' · '+esc(x.cap):'')+'</span></li>'}).join('')+'</ul>':'')+
-    '<h4>Фотографии</h4>'+(p.commonsCategory||p.photoTitle?'<button type="button" class="btn ghost block" id="morePhotos">Загрузить ещё фото из архива</button><p class="note" id="photoStatus" role="status">Загрузка фотографий с открытой лицензией.</p>':'')+'<p class="note">Снимки загружаются при открытии и сохраняются на телефоне при успешной загрузке. Для первого просмотра нужен интернет.</p><form id="addPhoto"><div class="field"><label>Снимок с телефона<input id="newPhoto" type="file" accept="image/*" required></label></div><div class="row2"><div class="field"><label>Год<input id="newYear" type="number" min="1800" max="2100" value="'+new Date().getFullYear()+'" required></label></div><div class="field"><label>Тип<select id="newKind"><option value="modern">Современный</option><option value="archive">Архивный</option></select></label></div></div><button class="btn ghost" type="submit">Добавить фото</button><p class="note">Добавляйте свои снимки или материалы с разрешением на использование.</p></form><h4>Впечатления</h4><div id="mems">'+(mems.length?mems.map(function(m){return '<div class="mem"><div>'+esc(m.text)+'</div><small>'+esc(m.name||'Аноним')+'</small></div>'}).join(''):'<p class="note">Пока никто не поделился. Станьте первым.</p>')+'</div>'+
+    '<h4>Фотографии</h4>'+(place.commonsCategory||place.photoTitle?'<button type="button" class="btn ghost block" id="morePhotos">Загрузить ещё фото из архива</button><p class="note" id="photoStatus" role="status">Загрузка фотографий с открытой лицензией.</p>':'')+'<p class="note">Снимки загружаются при открытии и сохраняются на телефоне при успешной загрузке. Для первого просмотра нужен интернет.</p><form id="addPhoto"><div class="field"><label>Снимок с телефона<input id="newPhoto" type="file" accept="image/*" required></label></div><div class="row2"><div class="field"><label>Год<input id="newYear" type="number" min="1800" max="2100" value="'+new Date().getFullYear()+'" required></label></div><div class="field"><label>Тип<select id="newKind"><option value="modern">Современный</option><option value="archive">Архивный</option></select></label></div></div><button class="btn ghost" type="submit">Добавить фото</button><p class="note">Добавляйте свои снимки или материалы с разрешением на использование.</p></form><h4>Впечатления</h4><div id="mems">'+(mems.length?mems.map(function(m){return '<div class="mem"><div>'+esc(m.text)+'</div><small>'+esc(m.name||'Аноним')+'</small></div>'}).join(''):'<p class="note">Пока никто не поделился. Станьте первым.</p>')+'</div>'+
     '<form id="memForm" style="margin-top:10px"><div class="field"><label for="mt">Ваше впечатление или воспоминание</label><textarea id="mt" rows="3" required></textarea></div><div class="field"><label for="mn">Имя (необязательно)</label><input id="mn" type="text"></div><button class="btn" type="submit">Сохранить заметку</button><p class="note">Только на этом устройстве.</p></form>'+
-    (p.sample?'<p class="note">'+(p.source?'<a rel="noopener" href="'+esc(p.source)+'">Исторический источник</a>. ':'Источник истории требует уточнения. ')+(photos.length?'Автор и лицензия указаны под снимком.':'Фотографии загружаются из Викисклада при открытии карточки, если доступны.')+'</p>':'<p style="margin-top:14px"><button class="linkbtn" id="del" type="button">Удалить это место</button></p>')+
+    (place.sample?'<p class="note">'+(place.source?'<a rel="noopener" href="'+esc(place.source)+'">Исторический источник</a>. ':'Источник истории требует уточнения. ')+(photos.length?'Автор и лицензия указаны под снимком.':'Фотографии загружаются из Викисклада при открытии карточки, если доступны.')+'</p>':'<p style="margin-top:14px"><button class="linkbtn" id="del" type="button">Удалить это место</button></p>')+
    '</div>';
-  var th=$('#gthumbs'),currentPhoto=null;
-function credit(x){$('#credits').innerHTML=x&&x.credit?'<a rel="noopener" href="'+esc(x.credit)+'">'+esc(x.cap)+'</a> · <a rel="noopener" href="'+esc(x.license)+'">Лицензия</a>':'';}
-function showPhoto(x){
- var img=$('#gmain'), fallback=ph(p.year||'?', 'modern');currentPhoto=x||null;
- credit(x);img._attempted=[x?src(x):fallback];
- img.onerror=function(){
-  var alternatives=x?[x.src,x.alternateSrc].filter(Boolean):[];
-  var next=alternatives.find(function(u){return u!==img.src&&(!img._attempted||img._attempted.indexOf(u)===-1)});
-  if(next){(img._attempted||(img._attempted=[])).push(next);img.src=next}
-  else{this.onerror=null;this.src=fallback}
- };
- img.src=x?src(x):fallback;
-}
-function gallery(){
- th.innerHTML='';th.style.display=photos.length?'flex':'none';
- photos.forEach(function(x,i){
-  var b=document.createElement('button');b.type='button';b.className='thumb';b.setAttribute('aria-current',x===currentPhoto);
-  b.innerHTML='<img loading="lazy" decoding="async" alt="" src="'+esc(src(x))+'">'+(x.y||'Без даты');
-  b.querySelector('img').onerror=function(){if(x.alternateSrc&&this.src!==x.alternateSrc){this.src=x.alternateSrc;return}this.onerror=null;this.src=ph(x.y||'?',x.k)};
-  b.onclick=function(){showPhoto(x);th.querySelectorAll('.thumb').forEach(function(t){t.setAttribute('aria-current','false')});b.setAttribute('aria-current','true')};th.appendChild(b);
- });
-}
-showPhoto(photos[photos.length-1]);gallery();
-var more=$('#morePhotos');
-if(more){
- var progress=$('#photoStatus');
- more.onclick=async function(){
-  more.disabled=true;progress.textContent='Поиск изображений в открытом архиве…';
-  try{
-   var result=await getCommonsPhotos(p);if(sel!==id||!document.body.contains(more))return;
-   var existing=new Set(photos.map(function(x){return normalPhotoKey(x.credit||x.src)}));
-   var added=0;result.forEach(function(x){var k=normalPhotoKey(x.credit||x.src);if(!existing.has(k)){existing.add(k);photos.push(x);added++}});
-   photos.sort(function(a,b){return (a.y||9999)-(b.y||9999)});
-   if(!currentPhoto&&photos.length)showPhoto(photos[photos.length-1]);gallery();
-   progress.textContent=added?'Добавлено снимков: '+added+'. Нажмите на миниатюру.':(result.length?'Все найденные снимки уже в галерее.':'Подходящих снимков с открытой лицензией не найдено.');
-  }catch(e){if(sel===id&&document.body.contains(more))progress.textContent='Архив не ответил. Проверьте интернет и повторите.'}
-  finally{if(document.body.contains(more))more.disabled=false}
- };
- if(!photos.length)more.click();
-}
-  c.querySelector('.x').onclick=closeCard;
-$('#fav').onclick=function(){var i=favorites.indexOf(id);if(i===-1)favorites.push(id);else favorites.splice(i,1);save('hm_fav',favorites);openCard(id)};
-$('#share').onclick=function(){var t=p.name+' — '+(p.year||'год уточняется')+'\n'+(p.address||'')+'\n'+p.desc+(p.ll?'\nhttps://www.openstreetmap.org/?mlat='+p.ll[0]+'&mlon='+p.ll[1]+'#map=16/'+p.ll[0]+'/'+p.ll[1]:'');if(navigator.share){navigator.share({text:t}).catch(function(){})}else if(navigator.userAgent.indexOf('MapSStoried/')!==-1){location.href='mapsstoried://share?text='+encodeURIComponent(t)}else{prompt('Скопируйте описание:',t)}};
-$('#addPhoto').onsubmit=function(e){e.preventDefault();var f=$('#newPhoto').files[0],y=Number($('#newYear').value),k=$('#newKind').value;if(!f)return;shrink(f,function(data){if(!data){alert('Не удалось открыть фото');return}var a=extraPhotos[id]||(extraPhotos[id]=[]);a.push({y:y,k:k,cap:'Личное фото',src:data});if(!save('hm_photos',extraPhotos)){a.pop();alert('Не хватает места');return}openCard(id)})};
-  $('#memForm').onsubmit=function(e){
-    e.preventDefault();
-    var text=$('#mt').value.trim();if(!text)return;
-    (memories[id]=memories[id]||[]).push({name:$('#mn').value.trim(),text:text,t:Date.now()});
-    if(!save('hm_mem',memories)){memories[id].pop();alert('Не удалось сохранить заметку.');return}openCard(id);
+  var thumbnails=$('#gthumbs');
+  var currentPhoto=null;
+
+  function showPhotoCredits(photo){
+    var credits=$('#credits');
+    credits.innerHTML='';
+    if(!photo||!photo.credit)return;
+    credits.innerHTML='<a rel="noopener" href="'+esc(photo.credit)+'">'+esc(photo.cap)+'</a> · <a rel="noopener" href="'+esc(photo.license)+'">Лицензия</a>';
+  }
+  function showPhoto(photo){
+    var image=$('#gmain');
+    var fallbackImage=ph(place.year||'?','modern');
+    currentPhoto=photo||null;
+    showPhotoCredits(photo);
+    var photoUrl=fallbackImage;
+    if(photo)photoUrl=src(photo);
+    var attemptedUrls=[photoUrl];
+    image.onerror=function(){
+      if(photo){
+        var alternativeUrls=[photo.src,photo.alternateSrc];
+        for(var alternativeUrl of alternativeUrls){
+          if(!alternativeUrl||alternativeUrl===image.src)continue;
+          if(attemptedUrls.indexOf(alternativeUrl)!==-1)continue;
+          attemptedUrls.push(alternativeUrl);
+          image.src=alternativeUrl;
+          return;
+        }
+      }
+      image.onerror=null;
+      image.src=fallbackImage;
+    };
+    image.src=photoUrl;
+  }
+  function gallery(){
+    thumbnails.innerHTML='';
+    thumbnails.style.display='none';
+    if(photos.length)thumbnails.style.display='flex';
+    for(let photo of photos){
+      let button=document.createElement('button');
+      button.type='button';
+      button.className='thumb';
+      button.setAttribute('aria-current',photo===currentPhoto);
+      button.innerHTML='<img loading="lazy" decoding="async" alt="" src="'+esc(src(photo))+'">'+(photo.y||'Без даты');
+      var thumbnailImage=button.querySelector('img');
+      thumbnailImage.onerror=function(){
+        if(photo.alternateSrc&&this.src!==photo.alternateSrc){
+          this.src=photo.alternateSrc;
+          return;
+        }
+        this.onerror=null;
+        this.src=ph(photo.y||'?',photo.k);
+      };
+      button.onclick=function(){
+        showPhoto(photo);
+        for(var thumbnail of thumbnails.querySelectorAll('.thumb')){
+          thumbnail.setAttribute('aria-current','false');
+        }
+        button.setAttribute('aria-current','true');
+      };
+      thumbnails.appendChild(button);
+    }
+  }
+  showPhoto(photos[photos.length-1]);
+  gallery();
+
+  var morePhotosButton=$('#morePhotos');
+  if(morePhotosButton){
+    var progress=$('#photoStatus');
+    morePhotosButton.onclick=async function(){
+      morePhotosButton.disabled=true;
+      progress.textContent='Поиск изображений в открытом архиве…';
+      try{
+        var foundPhotos=await getCommonsPhotos(place);
+        if(sel!==id||!document.body.contains(morePhotosButton))return;
+        var existingPhotos=new Set();
+        for(var photo of photos){
+          existingPhotos.add(normalPhotoKey(photo.credit||photo.src));
+        }
+        var addedCount=0;
+        for(var photo of foundPhotos){
+          var photoKey=normalPhotoKey(photo.credit||photo.src);
+          if(existingPhotos.has(photoKey))continue;
+          existingPhotos.add(photoKey);
+          photos.push(photo);
+          addedCount++;
+        }
+        photos.sort(function(first,second){return (first.y||9999)-(second.y||9999)});
+        if(!currentPhoto&&photos.length)showPhoto(photos[photos.length-1]);
+        gallery();
+        if(addedCount){
+          progress.textContent='Добавлено снимков: '+addedCount+'. Нажмите на миниатюру.';
+        }else if(foundPhotos.length){
+          progress.textContent='Все найденные снимки уже в галерее.';
+        }else{
+          progress.textContent='Подходящих снимков с открытой лицензией не найдено.';
+        }
+      }catch(error){
+        if(sel===id&&document.body.contains(morePhotosButton)){
+          progress.textContent='Архив не ответил. Проверьте интернет и повторите.';
+        }
+      }finally{
+        if(document.body.contains(morePhotosButton))morePhotosButton.disabled=false;
+      }
+    };
+    if(!photos.length)morePhotosButton.click();
+  }
+
+  card.querySelector('.x').onclick=closeCard;
+  $('#fav').onclick=function(){
+    var favoriteIndex=favorites.indexOf(id);
+    if(favoriteIndex===-1)favorites.push(id);
+    else favorites.splice(favoriteIndex,1);
+    save('hm_fav',favorites);
+    openCard(id);
   };
-  var del=$('#del');
-  if(del)del.onclick=function(){
-    if(!confirm('Удалить место «'+p.name+'»?'))return;
-    userPlaces=userPlaces.filter(function(u){return u.id!==id});save('hm_places',userPlaces);closeCard();
+  $('#share').onclick=function(){
+    var shareText=place.name+' — '+(place.year||'год уточняется')+'\n'+(place.address||'')+'\n'+place.desc;
+    if(place.ll){
+      shareText+='\nhttps://www.openstreetmap.org/?mlat='+place.ll[0]+'&mlon='+place.ll[1]+'#map=16/'+place.ll[0]+'/'+place.ll[1];
+    }
+    if(navigator.share){
+      navigator.share({text:shareText}).catch(function(){});
+    }else if(navigator.userAgent.indexOf('MapSStoried/')!==-1){
+      location.href='mapsstoried://share?text='+encodeURIComponent(shareText);
+    }else{
+      prompt('Скопируйте описание:',shareText);
+    }
   };
-  if(p.ll)map.setView(p.ll,Math.max(map.getZoom(),14),{animate:false});
-  c.scrollTop=0;
+  $('#addPhoto').onsubmit=function(event){
+    event.preventDefault();
+    var file=$('#newPhoto').files[0];
+    var photoYear=Number($('#newYear').value);
+    var photoKind=$('#newKind').value;
+    if(!file)return;
+    shrink(file,function(photoData){
+      if(!photoData){
+        alert('Не удалось открыть фото');
+        return;
+      }
+      if(!extraPhotos[id])extraPhotos[id]=[];
+      var savedPhotos=extraPhotos[id];
+      savedPhotos.push({y:photoYear,k:photoKind,cap:'Личное фото',src:photoData});
+      if(!save('hm_photos',extraPhotos)){
+        savedPhotos.pop();
+        alert('Не хватает места');
+        return;
+      }
+      openCard(id);
+    });
+  };
+  $('#memForm').onsubmit=function(event){
+    event.preventDefault();
+    var text=$('#mt').value.trim();
+    if(!text)return;
+    if(!memories[id])memories[id]=[];
+    memories[id].push({name:$('#mn').value.trim(),text:text,t:Date.now()});
+    if(!save('hm_mem',memories)){
+      memories[id].pop();
+      alert('Не удалось сохранить заметку.');
+      return;
+    }
+    openCard(id);
+  };
+  var deleteButton=$('#del');
+  if(deleteButton){
+    deleteButton.onclick=function(){
+      if(!confirm('Удалить место «'+place.name+'»?'))return;
+      userPlaces=userPlaces.filter(function(place){return place.id!==id});
+      save('hm_places',userPlaces);
+      closeCard();
+    };
+  }
+  if(place.ll)map.setView(place.ll,Math.max(map.getZoom(),14),{animate:false});
+  card.scrollTop=0;
 }
+
 function closeCard(){sel=null;$('#card').hidden=true;render()}
 
 
