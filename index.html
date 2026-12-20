@@ -807,48 +807,178 @@ function setMode(m){
 document.querySelectorAll('.modes button').forEach(function(b){b.onclick=function(){if(b.dataset.mode)setMode(b.dataset.mode)}});
 
 
-var markerCache=new Map(), listKey='', listLimit=40, listShown=0;
+var markerCache=new Map();
+var listKey='';
+var listLimit=40;
+
+function markerGroupSize(zoom){
+  if(zoom<14)return 65;
+  if(zoom<17)return 45;
+  return 24;
+}
+function groupPlacesOnMap(places,zoom,mapBounds){
+  var groups=new Map();
+  var groupSize=markerGroupSize(zoom);
+  for(var place of places){
+    if(!place.ll||!mapBounds.contains(place.ll))continue;
+    var point=map.project(place.ll,zoom);
+    var groupKey=Math.floor(point.x/groupSize)+':'+Math.floor(point.y/groupSize);
+    if(place.id===sel)groupKey='selected:'+place.id;
+    if(!groups.has(groupKey))groups.set(groupKey,[]);
+    groups.get(groupKey).push(place);
+  }
+  return groups;
+}
+function buildMapMarkers(groups,zoom){
+  var markers=new Map();
+  for(var [groupKey,places] of groups){
+    if(places.length===1){
+      var place=places[0];
+      markers.set(place.id,{
+        place:place,
+        coordinates:place.ll,
+        key:[place.id===sel,place.year,place.era].join('|')
+      });
+      continue;
+    }
+    var latitudeSum=0;
+    var longitudeSum=0;
+    var placeIds=[];
+    for(var place of places){
+      latitudeSum+=place.ll[0];
+      longitudeSum+=place.ll[1];
+      placeIds.push(place.id);
+    }
+    markers.set('cluster:'+zoom+':'+groupKey,{
+      places:places,
+      coordinates:[latitudeSum/places.length,longitudeSum/places.length],
+      key:placeIds.join(',')
+    });
+  }
+  return markers;
+}
+function openMarker(markerInfo,zoom){
+  if(markerInfo.place){
+    openCard(markerInfo.place.id);
+    return;
+  }
+  if(zoom<19){
+    map.setView(markerInfo.coordinates,Math.min(19,zoom+2),{animate:false});
+    return;
+  }
+  var menu=document.createElement('div');
+  for(let place of markerInfo.places){
+    var button=document.createElement('button');
+    button.className='item';
+    button.textContent=place.name;
+    button.onclick=function(){
+      map.closePopup();
+      openCard(place.id);
+    };
+    menu.appendChild(button);
+  }
+  L.popup({maxHeight:220}).setLatLng(markerInfo.coordinates).setContent(menu).openOn(map);
+}
+function createMapMarker(markerInfo,zoom){
+  var place=markerInfo.place;
+  var markerSize=38;
+  var markerHtml='';
+  var markerTitle='';
+  if(place){
+    markerSize=30;
+    var markerClass='fastPin';
+    if(place.id===sel)markerClass+=' selected';
+    markerHtml='<div class="'+markerClass+'" style="--c:'+eraById(place.era).c+'">'+(place.year||'—')+'</div>';
+    markerTitle=place.name;
+  }else{
+    markerHtml='<div class="clusterPin">'+markerInfo.places.length+'</div>';
+    markerTitle='Объектов: '+markerInfo.places.length;
+  }
+  var markerIcon=L.divIcon({
+    className:'',
+    iconSize:[markerSize,markerSize],
+    iconAnchor:[markerSize/2,markerSize/2],
+    html:markerHtml
+  });
+  var marker=L.marker(markerInfo.coordinates,{icon:markerIcon,title:markerTitle,keyboard:true});
+  marker.addTo(group);
+  marker.on('click',function(){openMarker(markerInfo,zoom)});
+  return marker;
+}
 function drawMap(){
- if(offline)return;
- var draw=mode==='history'&&!$('#historyPins').checked?[]:visible(), z=map.getZoom(), bounds=map.getBounds().pad(.15), cells=new Map(), wanted=new Map();
- draw.forEach(function(p){
-  if(!p.ll||!bounds.contains(p.ll))return;
-  var point=map.project(p.ll,z), size=z<14?65:z<17?45:24, key=p.id===sel?'selected:'+p.id:Math.floor(point.x/size)+':'+Math.floor(point.y/size);
-  if(!cells.has(key))cells.set(key,[]);cells.get(key).push(p);
- });
- cells.forEach(function(ps,cell){
-  if(ps.length===1){var p=ps[0];wanted.set(p.id,{p:p,ll:p.ll,key:[p.id===sel,p.year,p.era].join('|')});return}
-  var ll=[ps.reduce(function(a,p){return a+p.ll[0]},0)/ps.length,ps.reduce(function(a,p){return a+p.ll[1]},0)/ps.length];
-  wanted.set('cluster:'+z+':'+cell,{ps:ps,ll:ll,key:ps.map(function(p){return p.id}).join(',')});
- });
- markerCache.forEach(function(entry,id){if(!wanted.has(id)||wanted.get(id).key!==entry.key){group.removeLayer(entry.m);markerCache.delete(id)}});
- wanted.forEach(function(item,id){
-  if(markerCache.has(id))return;var p=item.p, html, size;
-  if(p){size=30;html='<div class="fastPin'+(p.id===sel?' selected':'')+'" style="--c:'+eraById(p.era).c+'">'+(p.year||'—')+'</div>'}
-  else{size=38;html='<div class="clusterPin">'+item.ps.length+'</div>'}
-  var marker=L.marker(item.ll,{icon:L.divIcon({className:'',iconSize:[size,size],iconAnchor:[size/2,size/2],html:html}),title:p?p.name:'Объектов: '+item.ps.length,keyboard:true}).addTo(group);
-  marker.on('click',function(){if(p){openCard(p.id)}else if(z<19){map.setView(item.ll,Math.min(19,z+2),{animate:false})}else{var menu=document.createElement('div');item.ps.forEach(function(x){var button=document.createElement('button');button.className='item';button.textContent=x.name;button.onclick=function(){map.closePopup();openCard(x.id)};menu.appendChild(button)});L.popup({maxHeight:220}).setLatLng(item.ll).setContent(menu).openOn(map)}});
-  markerCache.set(id,{m:marker,key:item.key});
- });
+  if(offline)return;
+  var places=visible();
+  if(mode==='history'&&!$('#historyPins').checked)places=[];
+  var zoom=map.getZoom();
+  var mapBounds=map.getBounds().pad(.15);
+  var placeGroups=groupPlacesOnMap(places,zoom,mapBounds);
+  var wantedMarkers=buildMapMarkers(placeGroups,zoom);
+  for(var [markerId,cachedMarker] of markerCache){
+    var wantedMarker=wantedMarkers.get(markerId);
+    if(!wantedMarker||wantedMarker.key!==cachedMarker.key){
+      group.removeLayer(cachedMarker.marker);
+      markerCache.delete(markerId);
+    }
+  }
+  for(var [markerId,markerInfo] of wantedMarkers){
+    if(markerCache.has(markerId))continue;
+    var marker=createMapMarker(markerInfo,zoom);
+    markerCache.set(markerId,{marker:marker,key:markerInfo.key});
+  }
 }
 function render(){
- drawMap();var vis=visible();
- $('#count').textContent='Показано '+vis.length+' из '+allPlaces().length;
- var key=vis.map(function(p){return p.id}).join(',')+'|'+sel;
- if(key===listKey)return;listKey=key;listLimit=40;renderList(vis);
+  drawMap();
+  var visiblePlaces=visible();
+  $('#count').textContent='Показано '+visiblePlaces.length+' из '+allPlaces().length;
+  var placeIds=[];
+  for(var place of visiblePlaces)placeIds.push(place.id);
+  var newListKey=placeIds.join(',')+'|'+sel;
+  if(newListKey===listKey)return;
+  listKey=newListKey;
+  listLimit=40;
+  renderList(visiblePlaces);
 }
-function renderList(vis){
- var ul=$('#list'),scroll=ul.scrollTop,frag=document.createDocumentFragment();ul.innerHTML='';
- var sorted=vis.slice().sort(function(a,b){return (a.year||9999)-(b.year||9999)});
- sorted.slice(0,listLimit).forEach(function(p){
-  var li=document.createElement('li'),b=document.createElement('button');
-  b.type='button';b.className='item'+(p.id===sel?' sel':'');
-  b.innerHTML='<span class="dot" style="--c:'+eraById(p.era).c+'"></span><span class="nm">'+esc(p.name)+'<span class="st">'+esc(p.regional?p.locality+' · '+p.type:p.type+' · '+p.status)+'</span></span><span class="yr">'+(p.year||'—')+'</span>';
-  b.onclick=function(){openCard(p.id);document.body.classList.remove('side-open')};li.appendChild(b);frag.appendChild(li);
- });
- if(sorted.length>listLimit){var li=document.createElement('li'),more=document.createElement('button');more.className='btn ghost block';more.textContent='Показать ещё '+Math.min(40,sorted.length-listLimit);more.onclick=function(){listLimit+=40;renderList(vis)};li.appendChild(more);frag.appendChild(li)}
- ul.appendChild(frag);ul.scrollTop=scroll;
+function renderList(visiblePlaces){
+  var list=$('#list');
+  var scrollPosition=list.scrollTop;
+  var fragment=document.createDocumentFragment();
+  list.innerHTML='';
+  var sortedPlaces=visiblePlaces.slice();
+  sortedPlaces.sort(function(first,second){return (first.year||9999)-(second.year||9999)});
+  for(let place of sortedPlaces.slice(0,listLimit)){
+    var listItem=document.createElement('li');
+    var button=document.createElement('button');
+    button.type='button';
+    button.className='item';
+    if(place.id===sel)button.className+=' sel';
+    var description=place.type+' · '+place.status;
+    if(place.regional)description=place.locality+' · '+place.type;
+    button.innerHTML='<span class="dot" style="--c:'+eraById(place.era).c+'"></span>'+
+      '<span class="nm">'+esc(place.name)+'<span class="st">'+esc(description)+'</span></span>'+
+      '<span class="yr">'+(place.year||'—')+'</span>';
+    button.onclick=function(){
+      openCard(place.id);
+      document.body.classList.remove('side-open');
+    };
+    listItem.appendChild(button);
+    fragment.appendChild(listItem);
+  }
+  if(sortedPlaces.length>listLimit){
+    var listItem=document.createElement('li');
+    var moreButton=document.createElement('button');
+    moreButton.className='btn ghost block';
+    moreButton.textContent='Показать ещё '+Math.min(40,sortedPlaces.length-listLimit);
+    moreButton.onclick=function(){
+      listLimit+=40;
+      renderList(visiblePlaces);
+    };
+    listItem.appendChild(moreButton);
+    fragment.appendChild(listItem);
+  }
+  list.appendChild(fragment);
+  list.scrollTop=scrollPosition;
 }
+
 map.on('moveend',drawMap);
 $('#district').onchange=function(){render();var v=visible().filter(function(p){return p.ll});if(v.length===1)map.setView(v[0].ll,15);else if(v.length>1&&!offline)map.fitBounds(v.map(function(p){return p.ll}),{padding:[35,35],maxZoom:15});};
 $('#fFav').onchange=render;
