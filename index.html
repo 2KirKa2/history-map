@@ -428,18 +428,18 @@ var waybackEntries=[["2014-02-20",10],["2015-12-16",28163],["2016-12-20",18966],
 var waybackCatalogLoaded=false,waybackCatalogBusy=false;
 function isWayback(choice){return /^wb\d{4}$/.test(choice)}
 function releaseFor(selectedYear){
-  var selectedReleaseId=$('#waybackRelease').value;
+  var releaseId=$('#waybackRelease').value;
   var lastRelease=null;
   for(var release of waybackEntries){
     if('wb'+release.date.slice(0,4)!==selectedYear)continue;
-    if(String(release.id)===selectedReleaseId)return release;
+    if(String(release.id)===releaseId)return release;
     lastRelease=release;
   }
   return lastRelease;
 }
 function fillWaybackReleases(selectedYear){
   var releaseSelect=$('#waybackRelease');
-  var previousReleaseId=releaseSelect.value;
+  var prevReleaseId=releaseSelect.value;
   var lastReleaseId='';
   var previousExists=false;
   releaseSelect.innerHTML='';
@@ -450,9 +450,9 @@ function fillWaybackReleases(selectedYear){
     option.textContent=release.date;
     releaseSelect.appendChild(option);
     lastReleaseId=option.value;
-    if(option.value===previousReleaseId)previousExists=true;
+    if(option.value===prevReleaseId)previousExists=true;
   }
-  if(previousExists)releaseSelect.value=previousReleaseId;
+  if(previousExists)releaseSelect.value=prevReleaseId;
   else if(lastReleaseId)releaseSelect.value=lastReleaseId;
 }
 function catalogMessage(){
@@ -520,7 +520,7 @@ function coverageBounds(coordinates){
 }
 function chooseFrame(archive){
   var mapCenter=map.getCenter();
-  var closestFrameIndex=0;
+  var closestFrameIdx=0;
   var closestDistance=Infinity;
   for(var index=0;index<archive.items.length;index++){
     var frame=archive.items[index];
@@ -529,14 +529,14 @@ function chooseFrame(archive){
     if(frameBounds.contains(mapCenter))distance*=.01;
     if(distance<closestDistance){
       closestDistance=distance;
-      closestFrameIndex=index;
+      closestFrameIdx=index;
     }
   }
-  return closestFrameIndex;
+  return closestFrameIdx;
 }
-function jumpToFrame(archive,selectedFrameIndex){
+function jumpToFrame(archive,frameIdx){
   if(offline||!archive)return;
-  var frameBounds=L.latLngBounds(coverageBounds(archive.items[selectedFrameIndex][3]));
+  var frameBounds=L.latLngBounds(coverageBounds(archive.items[frameIdx][3]));
   map.setView(frameBounds.getCenter(),archive.zoom,{animate:false});
 }
 
@@ -545,22 +545,22 @@ var tileCache=new Map();
 var failedTiles=new Map();
 var tileCacheBytes=0;
 function rememberTile(cacheKey,image){
-  var imageBytes=image.naturalWidth*image.naturalHeight*4;
-  if(imageBytes>8*1024*1024)return;
+  var imgBytes=image.naturalWidth*image.naturalHeight*4;
+  if(imgBytes>8*1024*1024)return;
   var oldEntry=tileCache.get(cacheKey);
   if(oldEntry)tileCacheBytes-=oldEntry.bytes;
   tileCache.delete(cacheKey);
-  tileCache.set(cacheKey,{image:image,bytes:imageBytes});
-  tileCacheBytes+=imageBytes;
+  tileCache.set(cacheKey,{image:image,bytes:imgBytes});
+  tileCacheBytes+=imgBytes;
   while(tileCache.size>96||tileCacheBytes>24*1024*1024){
-    var oldestKey=tileCache.keys().next().value;
-    tileCacheBytes-=tileCache.get(oldestKey).bytes;
-    tileCache.delete(oldestKey);
+    var oldKey=tileCache.keys().next().value;
+    tileCacheBytes-=tileCache.get(oldKey).bytes;
+    tileCache.delete(oldKey);
   }
 }
 function returnCachedTile(image,onLoaded){
-  var callbackTimer=setTimeout(function(){onLoaded(image)},0);
-  return function(){clearTimeout(callbackTimer)};
+  var cbTimer=setTimeout(function(){onLoaded(image)},0);
+  return function(){clearTimeout(cbTimer)};
 }
 function finishTileRequest(cacheKey,request,success){
   clearTimeout(request.timer);
@@ -971,7 +971,7 @@ function render(){
 }
 function renderList(visiblePlaces){
   var list=$('#list');
-  var scrollPosition=list.scrollTop;
+  var scrollPos=list.scrollTop;
   var fragment=document.createDocumentFragment();
   list.innerHTML='';
   var sortedPlaces=visiblePlaces.slice();
@@ -996,18 +996,18 @@ function renderList(visiblePlaces){
   }
   if(sortedPlaces.length>listLimit){
     var listItem=document.createElement('li');
-    var moreButton=document.createElement('button');
-    moreButton.className='btn ghost block';
-    moreButton.textContent='Показать ещё '+Math.min(40,sortedPlaces.length-listLimit);
-    moreButton.onclick=function(){
+    var moreBtn=document.createElement('button');
+    moreBtn.className='btn ghost block';
+    moreBtn.textContent='Показать ещё '+Math.min(40,sortedPlaces.length-listLimit);
+    moreBtn.onclick=function(){
       listLimit+=40;
       renderList(visiblePlaces);
     };
-    listItem.appendChild(moreButton);
+    listItem.appendChild(moreBtn);
     fragment.appendChild(listItem);
   }
   list.appendChild(fragment);
-  list.scrollTop=scrollPosition;
+  list.scrollTop=scrollPos;
 }
 
 map.on('moveend',drawMap);
@@ -1125,15 +1125,15 @@ function openCard(id){
     showPhotoCredits(photo);
     var photoUrl=fallbackImage;
     if(photo)photoUrl=src(photo);
-    var attemptedUrls=[photoUrl];
+    var triedUrls=[photoUrl];
     image.onerror=function(){
       if(photo){
-        var alternativeUrls=[photo.src,photo.alternateSrc];
-        for(var alternativeUrl of alternativeUrls){
-          if(!alternativeUrl||alternativeUrl===image.src)continue;
-          if(attemptedUrls.indexOf(alternativeUrl)!==-1)continue;
-          attemptedUrls.push(alternativeUrl);
-          image.src=alternativeUrl;
+        var altUrls=[photo.src,photo.alternateSrc];
+        for(var altUrl of altUrls){
+          if(!altUrl||altUrl===image.src)continue;
+          if(triedUrls.indexOf(altUrl)!==-1)continue;
+          triedUrls.push(altUrl);
+          image.src=altUrl;
           return;
         }
       }
@@ -1152,8 +1152,8 @@ function openCard(id){
       button.className='thumb';
       button.setAttribute('aria-current',photo===currentPhoto);
       button.innerHTML='<img loading="lazy" decoding="async" alt="" src="'+esc(src(photo))+'">'+(photo.y||'Без даты');
-      var thumbnailImage=button.querySelector('img');
-      thumbnailImage.onerror=function(){
+      var thumbImg=button.querySelector('img');
+      thumbImg.onerror=function(){
         if(photo.alternateSrc&&this.src!==photo.alternateSrc){
           this.src=photo.alternateSrc;
           return;
@@ -1174,15 +1174,15 @@ function openCard(id){
   showPhoto(photos[photos.length-1]);
   gallery();
 
-  var morePhotosButton=$('#morePhotos');
-  if(morePhotosButton){
+  var morePhotosBtn=$('#morePhotos');
+  if(morePhotosBtn){
     var progress=$('#photoStatus');
-    morePhotosButton.onclick=async function(){
-      morePhotosButton.disabled=true;
+    morePhotosBtn.onclick=async function(){
+      morePhotosBtn.disabled=true;
       progress.textContent='Поиск изображений в открытом архиве…';
       try{
         var foundPhotos=await getCommonsPhotos(place);
-        if(sel!==id||!document.body.contains(morePhotosButton))return;
+        if(sel!==id||!document.body.contains(morePhotosBtn))return;
         var existingPhotos=new Set();
         for(var photo of photos){
           existingPhotos.add(normalPhotoKey(photo.credit||photo.src));
@@ -1206,21 +1206,21 @@ function openCard(id){
           progress.textContent='Подходящих снимков с открытой лицензией не найдено.';
         }
       }catch(error){
-        if(sel===id&&document.body.contains(morePhotosButton)){
+        if(sel===id&&document.body.contains(morePhotosBtn)){
           progress.textContent='Архив не ответил. Проверьте интернет и повторите.';
         }
       }finally{
-        if(document.body.contains(morePhotosButton))morePhotosButton.disabled=false;
+        if(document.body.contains(morePhotosBtn))morePhotosBtn.disabled=false;
       }
     };
-    if(!photos.length)morePhotosButton.click();
+    if(!photos.length)morePhotosBtn.click();
   }
 
   card.querySelector('.x').onclick=closeCard;
   $('#fav').onclick=function(){
-    var favoriteIndex=favorites.indexOf(id);
-    if(favoriteIndex===-1)favorites.push(id);
-    else favorites.splice(favoriteIndex,1);
+    var favIdx=favorites.indexOf(id);
+    if(favIdx===-1)favorites.push(id);
+    else favorites.splice(favIdx,1);
     save('hm_fav',favorites);
     openCard(id);
   };
@@ -1272,9 +1272,9 @@ function openCard(id){
     }
     openCard(id);
   };
-  var deleteButton=$('#del');
-  if(deleteButton){
-    deleteButton.onclick=function(){
+  var deleteBtn=$('#del');
+  if(deleteBtn){
+    deleteBtn.onclick=function(){
       if(!confirm('Удалить место «'+place.name+'»?'))return;
       userPlaces=userPlaces.filter(function(place){return place.id!==id});
       save('hm_places',userPlaces);
