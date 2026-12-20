@@ -544,77 +544,108 @@ var pendingTiles=new Map();
 var tileCache=new Map();
 var failedTiles=new Map();
 var tileCacheBytes=0;
-function rememberTile(key,img){
- var bytes=img.naturalWidth*img.naturalHeight*4;
- if(bytes>8*1024*1024)return;
- if(tileCache.has(key))tileCacheBytes-=tileCache.get(key).bytes;
- tileCache.delete(key);
- tileCache.set(key,{img:img,bytes:bytes});
- tileCacheBytes+=bytes;
- while(tileCache.size>96||tileCacheBytes>24*1024*1024){
-  var first=tileCache.keys().next().value;
-  tileCacheBytes-=tileCache.get(first).bytes;
-  tileCache.delete(first);
- }
-}
-function requestTile(url,checkPixels,callback){
- var key=url+'|'+checkPixels;
- var cached=tileCache.get(key);
- if(cached){
-  tileCache.delete(key);
-  tileCache.set(key,cached);
-  var timer=setTimeout(function(){callback(cached.img)},0);
-  return function(){clearTimeout(timer)};
- }
- var failed=failedTiles.get(key);
- if(failed&&Date.now()-failed<15000){
-  var timer=setTimeout(function(){callback(null)},0);
-  return function(){clearTimeout(timer)};
- }
- failedTiles.delete(key);
- var request=pendingTiles.get(key);
- if(!request){
-  request={img:new Image(),listeners:new Set(),timer:0,retried:false};
-  pendingTiles.set(key,request);
-  var img=request.img;
-  function finish(ok){
-   clearTimeout(request.timer);
-   img.onload=img.onerror=null;
-   pendingTiles.delete(key);
-   if(ok){
-    rememberTile(key,img);
-    failedTiles.delete(key);
-   }else{
-    img.removeAttribute('src');
-    failedTiles.set(key,Date.now());
-    if(failedTiles.size>128)failedTiles.delete(failedTiles.keys().next().value);
-   }
-   var listeners=Array.from(request.listeners);
-   request.listeners.clear();
-   listeners.forEach(function(fn){fn(ok?img:null)});
+function rememberTile(cacheKey,image){
+  var imageBytes=image.naturalWidth*image.naturalHeight*4;
+  if(imageBytes>8*1024*1024)return;
+  var oldEntry=tileCache.get(cacheKey);
+  if(oldEntry)tileCacheBytes-=oldEntry.bytes;
+  tileCache.delete(cacheKey);
+  tileCache.set(cacheKey,{image:image,bytes:imageBytes});
+  tileCacheBytes+=imageBytes;
+  while(tileCache.size>96||tileCacheBytes>24*1024*1024){
+    var oldestKey=tileCache.keys().next().value;
+    tileCacheBytes-=tileCache.get(oldestKey).bytes;
+    tileCache.delete(oldestKey);
   }
-  img.onload=function(){finish(img.naturalWidth>0&&img.naturalHeight>0)};
-  img.onerror=function(){
-   if(checkPixels&&!request.retried){
-    request.retried=true;img.removeAttribute('crossorigin');img.src=url;
-   }else finish(false);
-  };
-  if(checkPixels)img.crossOrigin='anonymous';
-  img.decoding='async';
-  request.timer=setTimeout(function(){finish(false)},4200);
-  img.src=url;
- }
- request.listeners.add(callback);
- return function(){
-  request.listeners.delete(callback);
-  if(request.listeners.size)return;
-  if(pendingTiles.get(key)!==request)return;
-  clearTimeout(request.timer);
-  request.img.onload=request.img.onerror=null;
-  request.img.removeAttribute('src');
-  pendingTiles.delete(key);
- };
 }
+function returnCachedTile(image,onLoaded){
+  var callbackTimer=setTimeout(function(){onLoaded(image)},0);
+  return function(){clearTimeout(callbackTimer)};
+}
+function finishTileRequest(cacheKey,request,success){
+  clearTimeout(request.timer);
+  var image=request.image;
+  image.onload=null;
+  image.onerror=null;
+  pendingTiles.delete(cacheKey);
+  var result=null;
+  if(success){
+    rememberTile(cacheKey,image);
+    failedTiles.delete(cacheKey);
+    result=image;
+  }else{
+    image.removeAttribute('src');
+    failedTiles.set(cacheKey,Date.now());
+    if(failedTiles.size>128){
+      failedTiles.delete(failedTiles.keys().next().value);
+    }
+  }
+  var callbacks=Array.from(request.callbacks);
+  request.callbacks.clear();
+  for(var callback of callbacks)callback(result);
+}
+function cancelTileRequest(cacheKey,request,onLoaded){
+  request.callbacks.delete(onLoaded);
+  if(request.callbacks.size)return;
+  if(pendingTiles.get(cacheKey)!==request)return;
+  clearTimeout(request.timer);
+  request.image.onload=null;
+  request.image.onerror=null;
+  request.image.removeAttribute('src');
+  pendingTiles.delete(cacheKey);
+}
+function startTileRequest(tileUrl,checkPixels,cacheKey,onLoaded){
+  var image=new Image();
+  var request={
+    image:image,
+    callbacks:new Set([onLoaded]),
+    timer:0,
+    retried:false
+  };
+  pendingTiles.set(cacheKey,request);
+  image.onload=function(){
+    var imageLoaded=image.naturalWidth>0&&image.naturalHeight>0;
+    finishTileRequest(cacheKey,request,imageLoaded);
+  };
+  image.onerror=function(){
+    if(checkPixels&&!request.retried){
+      request.retried=true;
+      image.removeAttribute('crossorigin');
+      image.src=tileUrl;
+    }else{
+      finishTileRequest(cacheKey,request,false);
+    }
+  };
+  if(checkPixels)image.crossOrigin='anonymous';
+  image.decoding='async';
+  request.timer=setTimeout(function(){
+    finishTileRequest(cacheKey,request,false);
+  },4200);
+  image.src=tileUrl;
+  return request;
+}
+function requestTile(tileUrl,checkPixels,onLoaded){
+  var cacheKey=tileUrl+'|'+checkPixels;
+  var cachedTile=tileCache.get(cacheKey);
+  if(cachedTile){
+    tileCache.delete(cacheKey);
+    tileCache.set(cacheKey,cachedTile);
+    return returnCachedTile(cachedTile.image,onLoaded);
+  }
+  var failedAt=failedTiles.get(cacheKey);
+  if(failedAt&&Date.now()-failedAt<15000){
+    return returnCachedTile(null,onLoaded);
+  }
+  failedTiles.delete(cacheKey);
+  var request=pendingTiles.get(cacheKey);
+  if(request){
+    request.callbacks.add(onLoaded);
+  }else{
+    request=startTileRequest(tileUrl,checkPixels,cacheKey,onLoaded);
+  }
+  return function(){cancelTileRequest(cacheKey,request,onLoaded)};
+}
+
 function archiveDetailLayer(info,item,choice,date,opts){
  var allowModern=$('#historyFallback').checked;
  var wb=isWayback(choice)?releaseFor(choice):null;
