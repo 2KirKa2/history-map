@@ -385,8 +385,37 @@ function jumpToFrame(info,index){
 }
 
 var pendingTiles=new Map();
+var tileCache=new Map();
+var failedTiles=new Map();
+var tileCacheBytes=0;
+function rememberTile(key,img){
+ var bytes=img.naturalWidth*img.naturalHeight*4;
+ if(bytes>8*1024*1024)return;
+ if(tileCache.has(key))tileCacheBytes-=tileCache.get(key).bytes;
+ tileCache.delete(key);
+ tileCache.set(key,{img:img,bytes:bytes});
+ tileCacheBytes+=bytes;
+ while(tileCache.size>96||tileCacheBytes>24*1024*1024){
+  var first=tileCache.keys().next().value;
+  tileCacheBytes-=tileCache.get(first).bytes;
+  tileCache.delete(first);
+ }
+}
 function requestTile(url,checkPixels,callback){
  var key=url+'|'+checkPixels;
+ var cached=tileCache.get(key);
+ if(cached){
+  tileCache.delete(key);
+  tileCache.set(key,cached);
+  var timer=setTimeout(function(){callback(cached.img)},0);
+  return function(){clearTimeout(timer)};
+ }
+ var failed=failedTiles.get(key);
+ if(failed&&Date.now()-failed<15000){
+  var timer=setTimeout(function(){callback(null)},0);
+  return function(){clearTimeout(timer)};
+ }
+ failedTiles.delete(key);
  var request=pendingTiles.get(key);
  if(!request){
   request={img:new Image(),listeners:new Set(),timer:0,retried:false};
@@ -396,7 +425,14 @@ function requestTile(url,checkPixels,callback){
    clearTimeout(request.timer);
    img.onload=img.onerror=null;
    pendingTiles.delete(key);
-   if(!ok)img.removeAttribute('src');
+   if(ok){
+    rememberTile(key,img);
+    failedTiles.delete(key);
+   }else{
+    img.removeAttribute('src');
+    failedTiles.set(key,Date.now());
+    if(failedTiles.size>128)failedTiles.delete(failedTiles.keys().next().value);
+   }
    var listeners=Array.from(request.listeners);
    request.listeners.clear();
    listeners.forEach(function(fn){fn(ok?img:null)});
@@ -580,7 +616,7 @@ function updateWorldview(){if(offline||archives[$('#historyYear').value]||isWayb
 $('#historyYear').onchange=function(){loadHistory()};$('#historyDay').onchange=function(){loadHistory()};
 document.querySelectorAll('#historyYears button').forEach(function(b){b.onclick=function(){$('#historyYear').value=b.dataset.year;loadHistory()}});
 $('#historyFrame').onchange=function(){frameIndex=Number(this.value)||0;loadHistory(true,true)};
-$('#retryHistory').onclick=function(){if(isWayback($('#historyYear').value))fetchWaybackCatalog();loadHistory(true)};
+$('#retryHistory').onclick=function(){failedTiles.clear();if(isWayback($('#historyYear').value))fetchWaybackCatalog();loadHistory(true)};
 $('#waybackRelease').onchange=function(){loadHistory(true)};
 $('#historyStreetMap').onclick=function(){setMode('map')};
 $('#showCoverage').onclick=function(){var info=archives[$('#historyYear').value];if(!offline&&info){jumpToFrame(info,frameIndex);$('#historyPanel').hidden=true;$('#historyExpand').hidden=false}};
