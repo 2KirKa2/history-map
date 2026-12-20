@@ -163,7 +163,7 @@ body.history-mode #map{background:#e8e7e2}
 <div class="app">
   <aside class="side" id="side">
     <header>
-      <h1 class="brand">MapSStoried <small style="font:12px system-ui;color:var(--muted)">2.8</small></h1><button id="closeSide" class="linkbtn" type="button" style="float:right">К карте ×</button>
+      <h1 class="brand">MapSStoried <small style="font:12px system-ui;color:var(--muted)">2.9</small></h1><button id="closeSide" class="linkbtn" type="button" style="float:right">К карте ×</button>
       <p class="tag">Архивные снимки, спутник и личные впечатления на одной карте</p>
     </header>
     <input id="q" class="search" type="search" placeholder="Найти место" aria-label="Поиск по названию">
@@ -185,12 +185,12 @@ body.history-mode #map{background:#e8e7e2}
       <button type="button" data-mode="map" aria-pressed="true">Схема</button>
       <button type="button" data-mode="sat">Спутник</button><button type="button" data-mode="history">Прошлое</button>
     </div>
-    <section id="historyPanel" hidden aria-label="История Москвы">
+    <section id="historyPanel" hidden aria-label="Исторические карты России">
 <div class="historyHead"><strong>Исторические карты</strong><button id="closeHistory" class="linkbtn" type="button">Свернуть</button></div>
-<div class="historyYears" id="historyYears" aria-label="Быстрый выбор года"><button data-year="a1912">1912</button><button data-year="a1941map">1941 (план)</button><button data-year="a1941">1941 (аэро)</button><button data-year="a1942">1942</button><button data-year="a1954">1954</button><button data-year="a1968">1968</button><button data-year="a1970">1970</button><button data-year="a1972">1972</button><button data-year="a1979">1979</button><button data-year="1985-12-01">1985</button><button data-year="1990-12-01">1990</button><button data-year="2000-12-01">2000</button></div>
-<label class="historyRow">Период <select id="historyYear"><optgroup label="Архивы прямо на карте"><option value="a1912">1912 — план Москвы</option><option value="a1941map">1941 — план города</option><option value="a1941">1941 — аэрофотосъёмка</option><option value="a1942">1942 — аэрофотосъёмка</option><option value="a1954">1954 — обзорная карта</option><option value="a1968">1968 — CORONA (детальный снимок)</option><option value="a1970" selected>1970 — CORONA (детальный снимок)</option><option value="a1972">1972 — CORONA (юг Москвы)</option><option value="a1979">1979 — HEXAGON</option></optgroup><optgroup label="Обзорные снимки, низкая детализация"><option value="1985-12-01">1983–1985 — Landsat</option><option value="1990-12-01">1988–1990 — Landsat</option><option value="2000-12-01">1998–2000 — Landsat</option><option value="daily">С 2000 — MODIS по дате</option></optgroup></select></label>
-<div id="internalArchive"><label id="historyDayWrap" hidden>Дата <input id="historyDay" type="date" min="2000-02-24" value="2024-07-15" max="2026-12-14"></label><label class="historyRow" id="frameWrap" hidden>Район съёмки <select id="historyFrame" aria-label="Выбрать архивный кадр"></select></label><p class="note" id="historyInfo"></p><p id="historyState" class="note" role="status"></p><p class="note">Детальные архивы пока преимущественно охватывают Москву. Архивы не всегда содержат отдельные здания. В пробелах и при увеличении обзорных карт можно показать современную схему; она подписана на каждом фрагменте.</p><div class="historyRow"><button class="linkbtn" id="showCoverage" type="button">К снимку</button><button class="linkbtn" id="retryHistory" type="button">Обновить</button></div><details><summary>Источники снимков</summary><div id="archiveSources" class="archiveLinks"></div></details><a id="worldviewLink" hidden href="https://worldview.earthdata.nasa.gov/">Источник NASA ↗</a></div>
-<label class="check" style="margin-top:8px"><input type="checkbox" id="historyFallback" checked> Показывать современные дома, если архив недоступен</label><label class="check" style="margin-top:8px"><input type="checkbox" id="historyPins"> Исторические метки</label>
+<div class="historyYears" id="historyYears" aria-label="Быстрый выбор года"><button data-year="a1912">1912</button><button data-year="a1941map">1941 (план)</button><button data-year="a1941">1941 (аэро)</button><button data-year="a1942">1942</button><button data-year="a1954">1954</button><button data-year="a1968">1968</button><button data-year="a1970">1970</button><button data-year="a1972">1972</button><button data-year="a1979">1979</button><button data-year="sp1833">1833 СПб</button><button data-year="sp1849">1849 СПб</button><button data-year="sp1880">1880 СПб</button><button data-year="sp1916">1916 СПб</button><button data-year="wb2014">2014</button><button data-year="wb2015">2015</button><button data-year="wb2016">2016</button><button data-year="wb2017">2017</button><button data-year="wb2018">2018</button><button data-year="wb2019">2019</button><button data-year="wb2020">2020</button><button data-year="wb2021">2021</button><button data-year="wb2022">2022</button><button data-year="wb2023">2023</button><button data-year="wb2024">2024</button></div>
+<label class="historyRow">Период <select id="historyYear"><optgroup id="waybackYears" label="Спутниковые карты Esri — вся Россия"><option value="wb2014" selected>2014 — спутниковая карта (выпуск)</option><option value="wb2015">2015 — спутниковая карта (выпуск)</option><option value="wb2016">2016 — спутниковая карта (выпуск)</option><option value="wb2017">2017 — спутниковая карта (выпуск)</option><option value="wb2018">2018 — спутниковая карта (выпуск)</option><option value="wb2019">2019 — спутниковая карта (выпуск)</option><option value="wb2020">2020 — спутниковая карта (выпуск)</option><option value="wb2021">2021 — спутниковая карта (выпуск)</option><option value="wb2022">2022 — спутниковая карта (выпуск)</option><option value="wb2023">2023 — спутниковая карта (выпуск)</option><option value="wb2024">2024 — спутниковая карта (выпуск)</option></optgroup><optgroup label="Исторические планы Петербурга"><option value="sp1833">1833 — Петербург</option><option value="sp1849">1849 — Петербург</option><option value="sp1880">1880 — Петербург</option><option value="sp1916">1916 — Петроград</option></optgroup><optgroup label="Архивы Москвы"><option value="a1912">1912 — план Москвы</option><option value="a1941map">1941 — план города</option><option value="a1941">1941 — аэрофотосъёмка</option><option value="a1942">1942 — аэрофотосъёмка</option><option value="a1954">1954 — обзорная карта</option><option value="a1968">1968 — CORONA (детальный снимок)</option><option value="a1970">1970 — CORONA (детальный снимок)</option><option value="a1972">1972 — CORONA (юг Москвы)</option><option value="a1979">1979 — HEXAGON</option></optgroup><optgroup label="Дополнительные обзорные слои (без детализации домов)"><option value="1985-12-01">1983–1985 — Landsat</option><option value="1990-12-01">1988–1990 — Landsat</option><option value="2000-12-01">1998–2000 — Landsat</option><option value="daily">С 2000 — MODIS по дате</option></optgroup></select></label>
+<div id="internalArchive"><label class="historyRow" id="waybackReleaseWrap" hidden>Выпуск карты <select id="waybackRelease"></select></label><p class="note" id="waybackCatalogStatus" hidden></p><label id="historyDayWrap" hidden>Дата <input id="historyDay" type="date" min="2000-02-24" value="2024-07-15" max="2026-12-14"></label><label class="historyRow" id="frameWrap" hidden>Район съёмки <select id="historyFrame" aria-label="Выбрать архивный кадр"></select></label><p class="note" id="historyInfo"></p><p id="historyState" class="note" role="status"></p><p class="note">Приблизьте карту до улиц. Дата выпуска Esri может отличаться от даты съёмки; детализация зависит от места. Старые планы покрывают только указанный город. Современная схема в пробелах всегда подписана.</p><div class="historyRow"><button class="linkbtn" id="showCoverage" type="button">К снимку</button><button class="linkbtn" id="retryHistory" type="button">Обновить</button><button class="linkbtn" id="historyStreetMap" type="button">Современные улицы и дома</button></div><details><summary>Источники снимков</summary><div id="archiveSources" class="archiveLinks"></div></details><a id="worldviewLink" hidden href="https://worldview.earthdata.nasa.gov/">Источник NASA ↗</a></div>
+<label class="check" style="margin-top:8px"><input type="checkbox" id="historyFallback" checked> В пробелах показывать современную схему (не история)</label><label class="check" style="margin-top:8px"><input type="checkbox" id="historyPins"> Исторические метки</label>
 </section><button id="historyExpand" class="btn" hidden type="button">Годы ▾</button><button id="homeMap" class="btn ghost" type="button" aria-label="Обзор всей России">Вся Россия</button><button id="moscowMap" class="btn ghost" type="button" aria-label="Вернуться в Москву" style="position:absolute;z-index:802;bottom:28px;left:122px;background:var(--panel)">Москва</button>
     <div class="lbl" id="lblL">Схема</div><div class="lbl" id="lblR">Спутник</div>
     <div class="legend" id="legend"></div>
@@ -290,6 +290,10 @@ sat.on('tileerror',function(){if(mode==='sat'){$('#mapNotice').textContent='Сп
 sat.on('tileload',function(){if(mode==='sat')$('#mapNotice').hidden=true});
 var historyLayer=null,historyTimer=null,historyViewTimer=null,activeHistory='',frameYear='',frameIndex=0;
 var archives={
+ "sp1833":{title:"План Петербурга и окрестностей, 1833. Историческая схема; отдельные дома показаны не везде.",center:[59.94,30.32],zoom:14,items:[[6964,"1833 — Петербург","Plan_SPB_1833.jpg",[59.8332018,30.0139983,59.9998445,30.4251842],15]]},
+ "sp1849":{title:"Городской план Петербурга, 1849. Подписи на немецком языке.",center:[59.94,30.32],zoom:14,items:[[6963,"1849 — Петербург","Plan_SPB_by_J._G._Heck.jpg",[59.9070451,30.2260372,59.9729781,30.4158315],16]]},
+ "sp1880":{title:"План Петербурга, 1880. Улицы, кварталы и общественные здания; масштаб 1:19 320.",center:[59.94,30.32],zoom:14,items:[[6958,"1880 — Петербург","Plan_S._Peterburga_-_sostavlennyĭ_po_novi︠e︡ĭshim_svi︠e︡ĭdenīi︠a︡m_LOC_79693378.jpg",[59.8741895,30.2043455,60.0036807,30.4365499],16]]},
+ "sp1916":{title:"План Петрограда, 1916. На оригинале указаны номера домов; историческая привязка ориентировочная.",center:[59.94,30.32],zoom:14,items:[[6389,"1916 — Петроград","Карта_Петрограда_1916.jpg",[59.8731757,30.2119616,60.0140744,30.4288259],16]]},
  a1912:{title:'План Москвы 1912 года. Привязка приблизительная, за пределами плана данных нет.',center:[55.75,37.63],zoom:12,items:[[2108,'План Москвы 1912','Moscow_map_1912.jpg',[55.6798,37.5205,55.8638,37.7443],14]]},
  a1941map:{title:'Исторический план Москвы 1941 года. Не спутниковое фото.',center:[55.75,37.63],zoom:12,items:[[4029,'План Москвы 1941','1941_German_military_map_-_Mil.-Geo.-Plan_von_Moskau_I_Gesamtes_Stadtgebiet.jpg',[55.50,37.25,56.0,38.0],15]]},
  a1941:{title:'Аэрофотографии 1941 года. Покрытие отдельных районов; привязка ориентировочная.',center:[55.69,37.70],zoom:12,items:[
@@ -310,6 +314,51 @@ var archives={
  a1979:{title:'HEXAGON, 6 апреля 1979. Оригинал 2 574 × 3 552 px, центральная часть Москвы. Детализация ниже, чем у больших сканов CORONA.',center:[55.75,37.61],zoom:12,items:[[2690,'HEXAGON KH-9 — Москва, 06.04.1979','Moscow_KH-9_1979.jpg',[55.659723,37.479317,55.8378457,37.7356436],15]]},
  a1972:{title:'CORONA, 22 апреля 1972 года. Архивный спутниковый снимок южной части Москвы и окрестностей.',center:[55.69,37.73],zoom:12,items:[[4015,'CORONA — Москва, юг, 22.04.1972','Corona_satelite_imagery_Moscow_South_1972-04-22_DS1116-1041DF013_c.jpg',[55.39069,37.19694,55.77858,38.44369],17]]}
 };
+var waybackBase='https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/';
+var waybackEntries=[["2014-02-20",10],["2015-12-16",28163],["2016-12-20",18966],["2017-02-08",27946],["2018-12-14",23448],["2019-12-12",4756],["2020-06-10",11135],["2021-12-21",26120],["2022-12-14",45134],["2023-12-07",56102],["2024-10-10",56450]].map(function(x){return {date:x[0],id:x[1]}});
+var waybackCatalogLoaded=false,waybackCatalogBusy=false;
+function isWayback(choice){return /^wb\d{4}$/.test(choice)}
+function releaseFor(choice){
+ var entries=waybackEntries.filter(function(x){return 'wb'+x.date.slice(0,4)===choice});
+ return entries.find(function(x){return String(x.id)===$('#waybackRelease').value})||entries[entries.length-1]||null;
+}
+function fillWaybackReleases(choice){
+ var select=$('#waybackRelease'),previous=select.value;
+ var entries=waybackEntries.filter(function(x){return 'wb'+x.date.slice(0,4)===choice});
+ select.innerHTML='';
+ entries.forEach(function(x){var o=document.createElement('option');o.value=String(x.id);o.textContent=x.date;select.appendChild(o)});
+ if(entries.some(function(x){return String(x.id)===previous}))select.value=previous;
+ else if(entries.length)select.value=String(entries[entries.length-1].id);
+}
+function catalogMessage(){
+ $('#waybackCatalogStatus').textContent=waybackCatalogLoaded?'Доступно выпусков спутниковой карты: '+waybackEntries.length:waybackCatalogBusy?'Загрузка дополнительных выпусков…':'Доступны встроенные выпуски; полный каталог пока не загрузился. Нажмите «Обновить».';
+}
+function fetchWaybackCatalog(){
+ if(waybackCatalogLoaded||waybackCatalogBusy||offline)return;
+ waybackCatalogBusy=true;catalogMessage();
+ var controller=new AbortController(),timeout=setTimeout(function(){controller.abort()},10000);
+ fetch('https://s3-us-west-2.amazonaws.com/config.maptiles.arcgis.com/waybackconfig.json',{signal:controller.signal})
+ .then(function(r){if(!r.ok)throw Error('catalog');return r.json()})
+ .then(function(j){
+  var all=new Map(waybackEntries.map(function(x){return [x.id,x]})),count=0;
+  Object.keys(j).forEach(function(k){
+   var x=j[k],d=x&&String(x.itemTitle||'').match(/\b(20\d\d-\d\d-\d\d)\b/),id=Number(k);
+   if(!d||!Number.isSafeInteger(id)||id<=0||!/^https:\/\/wayback(?:-a|-b)?\.maptiles\.arcgis\.com\//i.test(x.itemURL||''))return;
+   all.set(id,{date:d[1],id:id});count++;
+  });
+  if(!count)throw Error('empty catalog');
+  waybackEntries=Array.from(all.values()).sort(function(a,b){return a.date.localeCompare(b.date)});
+  var known=new Set(Array.from($('#waybackYears').children).map(function(o){return o.value}));
+  Array.from(new Set(waybackEntries.map(function(x){return x.date.slice(0,4)}))).sort().forEach(function(y){
+   if(known.has('wb'+y))return;
+   var o=document.createElement('option');o.value='wb'+y;o.textContent=y+' — спутниковая карта (выпуск)';$('#waybackYears').appendChild(o);
+   var b=document.createElement('button');b.type='button';b.dataset.year='wb'+y;b.textContent=y;
+   b.onclick=function(){$('#historyYear').value=b.dataset.year;loadHistory()};$('#historyYears').appendChild(b);
+  });
+  waybackCatalogLoaded=true;
+  if(mode==='history'&&isWayback($('#historyYear').value))fillWaybackReleases($('#historyYear').value);
+ }).catch(function(){}).finally(function(){clearTimeout(timeout);waybackCatalogBusy=false;catalogMessage()});
+}
 function historyDate(){return $('#historyYear').value==='daily'?$('#historyDay').value:$('#historyYear').value}
 function historyName(){return $('#historyYear').value==='daily'?'MODIS_Terra_CorrectedReflectance_TrueColor':'Landsat_WELD_CorrectedReflectance_TrueColor_Global_Annual'}
 // Each mode owns exactly one raster layer; old layers are detached before a new one is added.
@@ -332,7 +381,8 @@ function jumpToFrame(info,index){
 // One tile grid: each tile displays one source, never stacked map layers.
 function archiveDetailLayer(info,item,choice,date,opts){
  var allowModern=$('#historyFallback').checked;
- var overview=!info||choice==='a1954';
+ var wb=isWayback(choice)?releaseFor(choice):null;
+ var overview=(!info&&!wb)||choice==='a1954';
  var layer=L.gridLayer(opts);
  layer.createTile=function(coords,done){
   var tile=document.createElement('div'), size=256;
@@ -351,7 +401,8 @@ function archiveDetailLayer(info,item,choice,date,opts){
    candidates.push({url:'https://warper.wmflabs.org/maps/tile/'+it[0]+'/{z}/{x}/{y}.png',native:native,kind:'archive'});
    if(native>4)candidates.push({url:'https://warper.wmflabs.org/maps/tile/'+it[0]+'/{z}/{x}/{y}.png',native:native-1,kind:'archive'});
   }
-  if(!(overview&&allowModern&&z>=15)){
+  if(wb){candidates.push({url:waybackBase+wb.id+'/{z}/{y}/{x}',native:z,kind:'wayback'})}
+  else if(!(overview&&allowModern&&z>=15)){
    if(info){
     var others=info.items.filter(function(it){return it!==item}).sort(function(a,b){
      return Number(L.latLngBounds(coverageBounds(b[3])).contains(center))-Number(L.latLngBounds(coverageBounds(a[3])).contains(center));
@@ -378,18 +429,19 @@ function archiveDetailLayer(info,item,choice,date,opts){
    function stop(){clearTimeout(timer);img.onload=null;img.onerror=null}
    function failed(){stop();img.removeAttribute('src');next()}
    img.onerror=failed;
+   if(c.kind==='wayback')img.crossOrigin='anonymous';
    img.onload=function(){
     stop();
     if(!img.naturalWidth||!img.naturalHeight){next();return}
     // Transparent/blank tiles can be detected when the source permits canvas reads.
-    if(c.kind==='archive'){
+    if(c.kind==='archive'||c.kind==='wayback'){
      try{
       var canvas=document.createElement('canvas');canvas.width=canvas.height=16;
       var ctx=canvas.getContext('2d'), sw=img.naturalWidth/factor,sh=img.naturalHeight/factor;
       ctx.drawImage(img,(x-nx*factor)*sw,(y-ny*factor)*sh,sw,sh,0,0,16,16);
       var p=ctx.getImageData(0,0,16,16).data,visible=0,nonwhite=0;
       for(var i=0;i<p.length;i+=4){if(p[i+3]>16){visible++;if(p[i]<245||p[i+1]<245||p[i+2]<245)nonwhite++}}
-      if(!visible||!nonwhite){next();return}
+      if(!visible||!nonwhite||(c.kind==='wayback'&&nonwhite<visible*.035)){next();return}
      }catch(e){/* Cross-origin imagery may prohibit pixel inspection. */}
     }
     tile.dataset.source=c.kind;tile.appendChild(img);
@@ -405,10 +457,13 @@ function archiveDetailLayer(info,item,choice,date,opts){
 }
 function loadHistory(force,goToFrame){
  if(mode!=='history')return;
+ var selectedChoice=$('#historyYear').value;
+ if(isWayback(selectedChoice)){if(frameYear!==selectedChoice)fillWaybackReleases(selectedChoice);fetchWaybackCatalog()}
  updateMapCredits();
- var choice=$('#historyYear').value,info=archives[choice],daily=choice==='daily',date=historyDate();
+ var choice=$('#historyYear').value,info=archives[choice],daily=choice==='daily',wb=isWayback(choice)?releaseFor(choice):null,date=wb?wb.date:historyDate();
+ $('#waybackReleaseWrap').hidden=!wb;$('#waybackCatalogStatus').hidden=!wb;if(wb)catalogMessage();
  document.querySelectorAll('#historyYears button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.year===choice))});
- $('#historyDayWrap').hidden=!daily;$('#worldviewLink').hidden=!!info;$('#showCoverage').hidden=!info;$('#frameWrap').hidden=!info||info.items.length<2;
+ $('#historyDayWrap').hidden=!daily;$('#worldviewLink').hidden=!!info||!!wb;$('#showCoverage').hidden=!info;$('#frameWrap').hidden=!info||info.items.length<2;
  if(offline){$('#historyState').textContent='Карта недоступна.';return}
  if(!date){$('#historyState').textContent='Выберите дату.';return}
  if(frameYear!==choice){
@@ -417,21 +472,22 @@ function loadHistory(force,goToFrame){
   if(info)info.items.forEach(function(item,i){var opt=document.createElement('option');opt.value=String(i);opt.textContent=item[1];select.appendChild(opt)});
   select.value=String(frameIndex);
  }
- var item=info?info.items[frameIndex]:null,key=choice+':'+date+':'+frameIndex;
+ var item=info?info.items[frameIndex]:null,key=choice+':'+date+':'+frameIndex+(wb?':'+wb.id:'');
  if(!force&&activeHistory===key&&historyLayer)return;
  removeHistory();
  if(map.hasLayer(osm))map.removeLayer(osm);
  if(map.hasLayer(sat))map.removeLayer(sat);
  map.closePopup();$('#archiveSources').innerHTML='';activeHistory=key;$('#mapNotice').hidden=true;
- $('#historyInfo').textContent=info?info.title:(daily?'MODIS, около 250 м на пиксель. Возможна облачность.':'Landsat, около 30 м на пиксель.');
+ $('#historyInfo').textContent=wb?'Esri Wayback — выпуск '+wb.date+'. Дата съёмки может быть более ранней; здания различимы там, где есть снимки высокого разрешения.':info?info.title:(daily?'MODIS, около 250 м на пиксель. Возможна облачность.':'Landsat, около 30 м на пиксель.');
  var opts={minZoom:1,maxZoom:19,noWrap:true,updateWhenIdle:true,updateWhenZooming:false,updateInterval:220,keepBuffer:2};
  var url,bounds=null;
- if(item){
+ if(wb){var link=document.createElement('a');link.textContent='Esri World Imagery Wayback · дата и разрешение оригинала';link.href='https://livingatlas.arcgis.com/wayback/';$('#archiveSources').appendChild(link)}
+ else if(item){
   bounds=L.latLngBounds(coverageBounds(item[3]));
   // The grid covers the whole viewport; archive coverage is checked per tile.
   url='https://warper.wmflabs.org/maps/tile/'+item[0]+'/{z}/{x}/{y}.png';
   info.items.forEach(function(it){var link=document.createElement('a');link.textContent=it[1]+' · Wikimedia Commons';link.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(it[2]);$('#archiveSources').appendChild(link)});
-  if(goToFrame||(!bounds.intersects(map.getBounds())&&!$('#historyFallback').checked))jumpToFrame(info,frameIndex);
+  if(goToFrame||!bounds.intersects(map.getBounds())||(map.getZoom()<info.zoom-3))jumpToFrame(info,frameIndex);
  }else{
   // Native source zoom is handled inside archiveDetailLayer.
   url='https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/'+historyName()+'/default/'+date+'/GoogleMapsCompatible_Level'+(daily?'9':'12')+'/{z}/{y}/{x}.jpg';
@@ -442,7 +498,7 @@ function loadHistory(force,goToFrame){
   if(historyLayer!==layer)return;
   if(bounds&&!bounds.intersects(map.getBounds())&&!$('#historyFallback').checked){$('#historyState').textContent='Вне области выбранной съёмки. Нажмите «К снимку» или выберите другой кадр.';return}
   if(layer.isLoading()){$('#historyState').textContent='Загрузка снимка…';return}
-  var tiles=layer.getContainer().querySelectorAll('.leaflet-tile-loaded'),a=0,m=0,n=0;tiles.forEach(function(t){if(t.dataset.source==='archive')a++;else if(t.dataset.source==='modern')m++;else if(t.dataset.source==='missing')n++});
+  var tiles=layer.getContainer().querySelectorAll('.leaflet-tile-loaded'),a=0,m=0,n=0;tiles.forEach(function(t){if(t.dataset.source==='archive'||t.dataset.source==='wayback')a++;else if(t.dataset.source==='modern')m++;else if(t.dataset.source==='missing')n++});
   $('#historyState').textContent=m?(a?'Архив и современная схема в пробелах.':'Архив недостаточно подробный или недоступен. Показана современная схема.'):(a?(n?'Часть архивных фрагментов недоступна.':'Архив выбранного периода загружен.'):'Нет доступных снимков.');
  }
  layer.on('loading',function(){loaded=0;errors=0;if(historyLayer===layer)$('#historyState').textContent='Загрузка снимка…'});
@@ -454,11 +510,13 @@ function loadHistory(force,goToFrame){
  historyTimer=setTimeout(function(){if(historyLayer===layer){if(layer.isLoading())$('#historyState').textContent='Медленная загрузка. Можно сменить год или обновить снимок.';else status()}},10000);
  updateWorldview();
 }
-function updateWorldview(){if(offline||archives[$('#historyYear').value])return;var b=map.getBounds();$('#worldviewLink').href='https://worldview.earthdata.nasa.gov/?v='+[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(function(x){return x.toFixed(5)}).join(',')+'&l='+historyName()+'&t='+historyDate()+'T00:00:00Z';}
+function updateWorldview(){if(offline||archives[$('#historyYear').value]||isWayback($('#historyYear').value))return;var b=map.getBounds();$('#worldviewLink').href='https://worldview.earthdata.nasa.gov/?v='+[b.getWest(),b.getSouth(),b.getEast(),b.getNorth()].map(function(x){return x.toFixed(5)}).join(',')+'&l='+historyName()+'&t='+historyDate()+'T00:00:00Z';}
 $('#historyYear').onchange=function(){loadHistory()};$('#historyDay').onchange=function(){loadHistory()};
 document.querySelectorAll('#historyYears button').forEach(function(b){b.onclick=function(){$('#historyYear').value=b.dataset.year;loadHistory()}});
 $('#historyFrame').onchange=function(){frameIndex=Number(this.value)||0;loadHistory(true,true)};
-$('#retryHistory').onclick=function(){loadHistory(true)};
+$('#retryHistory').onclick=function(){if(isWayback($('#historyYear').value))fetchWaybackCatalog();loadHistory(true)};
+$('#waybackRelease').onchange=function(){loadHistory(true)};
+$('#historyStreetMap').onclick=function(){setMode('map')};
 $('#showCoverage').onclick=function(){var info=archives[$('#historyYear').value];if(!offline&&info){jumpToFrame(info,frameIndex);$('#historyPanel').hidden=true;$('#historyExpand').hidden=false}};
 $('#historyFallback').onchange=function(){loadHistory(true)};
 $('#historyPins').onchange=render;
@@ -472,7 +530,7 @@ var sel=null, mode='map';
 function updateMapCredits(){
  var osmCredit='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
  var satCredit='Esri · Maxar · Earthstar Geographics';
- var archiveCredit=archives[$('#historyYear').value]?'<a href="https://commons.wikimedia.org/">Wikimedia Commons</a> · Wikimaps Warper':'NASA GIBS · USGS';
+ var archiveCredit=isWayback($('#historyYear').value)?'<a href="https://livingatlas.arcgis.com/wayback/">Esri Wayback</a> · Maxar · Earthstar Geographics':archives[$('#historyYear').value]?'<a href="https://commons.wikimedia.org/">Wikimedia Commons</a> · Wikimaps Warper':'NASA GIBS · USGS';
  var line=mode==='history'?archiveCredit+($('#historyFallback').checked?' · '+osmCredit:''):mode==='sat'?satCredit:osmCredit;
  $('#creditLine').innerHTML=line;
 }
