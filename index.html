@@ -163,7 +163,7 @@ body.history-mode #map{background:#e8e7e2}
 <div class="app">
   <aside class="side" id="side">
     <header>
-      <h1 class="brand">MapSStoried <small style="font:12px system-ui;color:var(--muted)">3.0</small></h1><button id="closeSide" class="linkbtn" type="button" style="float:right">К карте ×</button>
+      <h1 class="brand">MapSStoried <small style="font:12px system-ui;color:var(--muted)">3.1</small></h1><button id="closeSide" class="linkbtn" type="button" style="float:right">К карте ×</button>
       <p class="tag">Архивные снимки, спутник и личные впечатления на одной карте</p>
     </header>
     <input id="q" class="search" type="search" placeholder="Найти место" aria-label="Поиск по названию">
@@ -201,6 +201,7 @@ body.history-mode #map{background:#e8e7e2}
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="history-tools.js"></script>
 <script>
 (function(){
 'use strict';
@@ -254,8 +255,15 @@ var userPlaces=load('hm_places',[]);
 var memories=load('hm_mem',{});
 var favorites=load('hm_fav',[]);
 var extraPhotos=load('hm_photos',{});
+var offlinePhotos=load('hm_offline_photos',{});
+var historyFilterYear=null,historyTools=null;
 function photosOf(place){
-  return (place.photos||[]).concat(extraPhotos[place.id]||[]);
+  var photos=(place.photos||[]).concat(extraPhotos[place.id]||[]);
+  for(var key of Object.keys(offlinePhotos)){
+    var entry=offlinePhotos[key];
+    if(entry.placeId===place.id&&entry.photo&&!photos.some(function(p){return p.src===key}))photos.push(entry.photo);
+  }
+  return photos;
 }
 function allPlaces(){
   return SAMPLE.concat(userPlaces);
@@ -281,6 +289,7 @@ function ph(year,kind,label){
   return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);
 }
 function src(photo){
+  if(offlinePhotos[photo.src]&&offlinePhotos[photo.src].data)return offlinePhotos[photo.src].data;
   var photoUrl=photo.src||ph(photo.y||'?',photo.k);
   var isAndroid=navigator.userAgent.indexOf('MapSStoried/2.0')!==-1;
   var isCommons=photoUrl.indexOf('https://commons.wikimedia.org/wiki/Special:FilePath/')===0;
@@ -363,6 +372,7 @@ function visible(){
   var onlyFavorites=$('#fFav').checked;
   var visiblePlaces=[];
   for(var place of allPlaces()){
+    if(historyFilterYear!==null&&(!place.year||place.year>historyFilterYear))continue;
     if(onlyFavorites&&favorites.indexOf(place.id)===-1)continue;
     if(selectedDistrict&&place.district!==selectedDistrict)continue;
     if(!filters.era.has(place.era))continue;
@@ -824,6 +834,7 @@ function updateMapCredits(){
  $('#creditLine').innerHTML=line;
 }
 function setMode(m){
+ if(historyTools)historyTools.hideOffline();
  if(mode===m&&m==='history'&&historyLayer){$('#historyPanel').hidden=false;$('#historyExpand').hidden=true;return}
  mode=m;updateMapCredits();$('#mapNotice').hidden=!(offline);$('#historyPanel').hidden=m!=='history';$('#historyExpand').hidden=true;document.body.classList.toggle('history-mode',m==='history');
  removeHistory();document.querySelectorAll('.modes button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.mode===m)});
@@ -1017,6 +1028,7 @@ $('#closeSide').onclick=function(){document.body.classList.remove('side-open')};
 var searchTimer;$('#q').oninput=function(e){filters.searchText=e.target.value;clearTimeout(searchTimer);searchTimer=setTimeout(render,200)};
 $('#fArch').onchange=function(e){filters.onlyArchivePhotos=e.target.checked;render()};
 $('#reset').onclick=function(){
+  historyFilterYear=null;
   filters.era=new Set(ERAS.map(function(e){return e.id}));filters.type=new Set(TYPES);filters.status=new Set(STATUSES);filters.onlyArchivePhotos=false;filters.searchText='';
   $('#district').value='';$('#fFav').checked=false;$('#q').value='';$('#fArch').checked=false;buildFilters();render();
 };
@@ -1101,7 +1113,7 @@ function openCard(id){
    '<div class="thumbs" id="gthumbs"></div>'+ '<div id="credits" class="note" style="padding:8px"></div>'+
    '<div class="cbody">'+
     '<div class="meta"><span class="pill"><span class="dot" style="--c:'+era.c+'"></span>'+esc(era.name)+'</span><span class="pill">'+esc(place.type)+'</span><span class="pill '+statusClass(place.status)+'">'+esc(place.status)+'</span></div>'+
-    '<h2>'+esc(place.name)+'</h2><p class="note">'+esc(place.locality?(place.locality+' · '+place.region):(place.district||'Москва'))+'</p><div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn ghost" id="fav" type="button">'+(favorites.indexOf(place.id)!==-1?'★ В избранном':'☆ В избранное')+'</button><button class="btn ghost" id="share" type="button">Поделиться</button></div>'+
+    '<h2>'+esc(place.name)+'</h2><p class="note">'+esc(place.locality?(place.locality+' · '+place.region):(place.district||'Москва'))+'</p><div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn ghost" id="fav" type="button">'+(favorites.indexOf(place.id)!==-1?'★ В избранном':'☆ В избранное')+'</button><button class="btn ghost" id="share" type="button">Поделиться</button><button class="btn ghost" id="comparePhotos" type="button">Тогда и сейчас</button><button class="btn ghost" id="cameraPhotos" type="button">Камера</button></div>'+
     '<p class="note">'+(place.address?esc(place.address)+' · ':'')+(place.year?'Год: '+place.year:'Год уточняется')+(place.approx?' · метка ориентировочная':'')+(!place.ll?' · координаты уточняются':'')+'</p>'+
     historyText(place)+(place.timeline&&place.timeline.length?'<h4>История</h4><ul class="tl">'+place.timeline.map(function(e){return '<li><b>'+e[0]+'</b><a href="'+esc(e[2])+'">'+esc(e[1])+'</a></li>'}).join('')+'</ul>':'')+(place.archiveLinks&&place.archiveLinks.length?'<h4>Архивные фотографии</h4>'+place.archiveLinks.map(function(e){return '<p><a href="'+esc(e[2])+'">'+esc(e[0]+' — '+e[1])+'</a></p>'}).join(''):'')+
     (photos.length?'<h4>Слои времени</h4><ul class="tl">'+photos.map(function(x){return '<li><b>'+(x.y||'—')+'</b><span>'+(x.k==='archive'?'Архив':x.k==='modern'?'Современное':'Дата не установлена')+(x.cap?' · '+esc(x.cap):'')+'</span></li>'}).join('')+'</ul>':'')+
@@ -1217,6 +1229,8 @@ function openCard(id){
   }
 
   card.querySelector('.x').onclick=closeCard;
+  $('#comparePhotos').onclick=function(){if(historyTools)historyTools.comparePlace(place)};
+  $('#cameraPhotos').onclick=function(){if(historyTools)historyTools.cameraPlace(place)};
   $('#fav').onclick=function(){
     var favIdx=favorites.indexOf(id);
     if(favIdx===-1)favorites.push(id);
@@ -1342,6 +1356,97 @@ function form(ll){
   };
 }
 
+
+
+function toolTimeOptions(){
+  if(offline)return [];
+  var center=map.getCenter(),zoom=map.getZoom(),opts=[];
+  for(var o of $('#historyYear').options){
+    var info=archives[o.value];
+    if(!isWayback(o.value)&&(!info||zoom<info.zoom-3||!info.items.some(function(i){return L.latLngBounds(coverageBounds(i[3])).contains(center)})))continue;
+    var year=String(o.textContent).match(/\b\d{4}\b/);
+    opts.push({value:o.value,label:o.textContent,year:year?Number(year[0]):0});
+  }
+  opts.sort(function(a,b){return a.year-b.year});
+  return opts;
+}
+function toolChooseTime(value){
+  if(offline)return;
+  var center=map.getCenter(),zoom=map.getZoom();
+  $('#historyYear').value=value;
+  if(mode==='history')loadHistory();else setMode('history');
+  if(!map.getCenter().equals(center)||map.getZoom()!==zoom)map.setView(center,zoom,{animate:false});
+  $('#historyPanel').hidden=true;$('#historyExpand').hidden=false;
+}
+function toolPhotos(place){
+  var out=photosOf(place),keys=new Set(out.map(function(p){return p.src}));
+  for(var p of photoResults.get(place.id)||[]){if(!keys.has(p.src)){out.push(p);keys.add(p.src)}}
+  return out;
+}
+function toolSavePhoto(photo,data,placeId){
+  if(!/^https:\/\//.test(photo.src)||!/^data:image\/(jpeg|png|webp);base64,/.test(data))return false;
+  var old=offlinePhotos[photo.src];
+  offlinePhotos[photo.src]={photo:photo,data:data,placeId:placeId};
+  if(save('hm_offline_photos',offlinePhotos))return true;
+  if(old)offlinePhotos[photo.src]=old;else delete offlinePhotos[photo.src];
+  return false;
+}
+function exportArchive(){
+  return {version:1,places:userPlaces,photos:extraPhotos,memories:memories,favorites:favorites};
+}
+function importArchive(data){
+  if(!data||data.version!==1||!Array.isArray(data.places)||data.places.length>500)throw Error('format');
+  var newPlaces=userPlaces.slice(),newPhotos=JSON.parse(JSON.stringify(extraPhotos)),newMem=JSON.parse(JSON.stringify(memories)),newFav=favorites.slice(),ids=new Set(allPlaces().map(function(p){return p.id})),added=0;
+  function cleanText(x,max){return typeof x==='string'?x.slice(0,max):''}
+  function cleanPhoto(p){
+    if(!p||typeof p.src!=='string'||p.src.length>2000000||!/^data:image\/(jpeg|png|webp);base64,/.test(p.src))return null;
+    var year=Number(p.y);
+    return {src:p.src,y:Number.isInteger(year)&&year>=1800&&year<=2100?year:null,k:['archive','modern','unknown'].includes(p.k)?p.k:'unknown',cap:cleanText(p.cap,300)};
+  }
+  for(var p of data.places){
+    if(!p||typeof p.id!=='string'||!/^u\d{1,20}$/.test(p.id)||ids.has(p.id))continue;
+    var year=Number(p.year),ll=p.ll;
+    if(!Number.isInteger(year)||year<800||year>2100||!Array.isArray(ll)||ll.length!==2||!ll.every(Number.isFinite)||Math.abs(ll[0])>85||Math.abs(ll[1])>180||!TYPES.includes(p.type)||!STATUSES.includes(p.status)||!cleanText(p.name,200).trim())continue;
+    newPlaces.push({id:p.id,name:cleanText(p.name,200),district:cleanText(p.district,200),address:cleanText(p.address,250),year:year,era:eraOf(year).id,type:p.type,status:p.status,ll:ll,desc:cleanText(p.desc,15000),photos:(Array.isArray(p.photos)?p.photos:[]).slice(0,20).map(cleanPhoto).filter(Boolean),mem:[]});
+    ids.add(p.id);added++;
+  }
+  for(var id of ids){
+    if(data.photos&&Object.prototype.hasOwnProperty.call(data.photos,id)&&Array.isArray(data.photos[id])){
+      var list=newPhotos[id]||[];
+      for(var photo of data.photos[id].slice(0,20).map(cleanPhoto).filter(Boolean)){if(!list.some(function(p){return p.src===photo.src}))list.push(photo)}
+      newPhotos[id]=list;
+    }
+    if(data.memories&&Object.prototype.hasOwnProperty.call(data.memories,id)&&Array.isArray(data.memories[id])){
+      var list=newMem[id]||[];
+      for(var m of data.memories[id].slice(0,100)){
+        if(!m||typeof m.text!=='string')continue;
+        var item={name:cleanText(m.name,100),text:cleanText(m.text,10000),t:Number.isFinite(m.t)?m.t:Date.now()};
+        if(!list.some(function(x){return x.text===item.text&&x.name===item.name&&x.t===item.t}))list.push(item);
+      }
+      newMem[id]=list;
+    }
+  }
+  if(Array.isArray(data.favorites))for(var id of data.favorites){if(ids.has(id)&&!newFav.includes(id))newFav.push(id)}
+  var values={'hm_places':newPlaces,'hm_photos':newPhotos,'hm_mem':newMem,'hm_fav':newFav},previous={};
+  for(var key of Object.keys(values))previous[key]=localStorage.getItem(key);
+  try{for(var key of Object.keys(values))localStorage.setItem(key,JSON.stringify(values[key]))}
+  catch(error){for(var key of Object.keys(previous)){try{if(previous[key]===null)localStorage.removeItem(key);else localStorage.setItem(key,previous[key])}catch(e){}}throw error}
+  userPlaces=newPlaces;extraPhotos=newPhotos;memories=newMem;favorites=newFav;buildFilters();render();
+  return added;
+}
+if(typeof initHistoryTools==='function'){
+  historyTools=initHistoryTools({
+    map:map,offline:offline,esc:esc,places:allPlaces,selected:function(){return sel?find(sel):null},
+    openPlace:openCard,photos:toolPhotos,src:src,loadPhotos:getCommonsPhotos,shrink:shrink,savePhoto:toolSavePhoto,
+    timeOptions:toolTimeOptions,historyChoice:function(){return $('#historyYear').value},chooseTime:toolChooseTime,
+    lostOnly:function(on){filters.status=new Set(on?['Утрачено']:STATUSES);buildFilters();render()},
+    yearFilter:function(){return historyFilterYear},filterYear:function(y){historyFilterYear=y;render()},
+    normalMap:function(){setMode('map')},removeBase:function(){if(map.hasLayer(osm))map.removeLayer(osm)},
+    offlineCredit:function(name){$('#creditLine').textContent='Локальная карта · '+name},
+    addPlace:function(){if(!offline)pick(true);else alert('Для выбора точки нужна карта.')},
+    exportArchive:exportArchive,importArchive:importArchive
+  });
+}
 
 buildFilters();setMode('map');showRussia();
 window.addEventListener('keydown',function(e){if(e.key==='Escape'){pick(false);$('#dlg').hidden=true}});

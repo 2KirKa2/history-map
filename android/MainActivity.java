@@ -1,5 +1,7 @@
 package ru.mapsstoried.app;
 import android.app.Activity;
+import android.Manifest;
+import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.webkit.*;
 import android.content.Intent;
@@ -7,6 +9,7 @@ import android.net.Uri;
 import java.io.*;
 public class MainActivity extends Activity {
  WebView webView; ValueCallback<Uri[]> fileChooserCallback;
+ PermissionRequest cameraRequest;
  @Override public void onCreate(Bundle savedState){
   super.onCreate(savedState);
   webView=new WebView(this); webView.setBackgroundColor(0xFFF3F4F2); setContentView(webView);
@@ -23,7 +26,7 @@ public class MainActivity extends Activity {
      String assetPath=requestUrl.getPath();
      if("/photo-cache".equals(assetPath))return cachedPhoto(requestUrl.getQueryParameter("src"));
      if(assetPath!=null && assetPath.matches("/photos/[a-zA-Z0-9-]+\\.(jpg|png)"))try{return new WebResourceResponse(assetPath.endsWith(".png")?"image/png":"image/jpeg",null,getAssets().open(assetPath.substring(1)));}catch(IOException e){}
-     if("/index.html".equals(assetPath)||"/leaflet.js".equals(assetPath)||"/leaflet.css".equals(assetPath))try{return new WebResourceResponse(assetPath.endsWith(".js")?"application/javascript":assetPath.endsWith(".css")?"text/css":"text/html","UTF-8",getAssets().open(assetPath.substring(1)));}catch(IOException e){}
+     if("/index.html".equals(assetPath)||"/leaflet.js".equals(assetPath)||"/leaflet.css".equals(assetPath)||"/history-tools.js".equals(assetPath))try{return new WebResourceResponse(assetPath.endsWith(".js")?"application/javascript":assetPath.endsWith(".css")?"text/css":"text/html","UTF-8",getAssets().open(assetPath.substring(1)));}catch(IOException e){}
     }
     return null;
    }
@@ -37,6 +40,15 @@ public class MainActivity extends Activity {
    }
   });
   webView.setWebChromeClient(new WebChromeClient(){
+   @Override public void onPermissionRequest(PermissionRequest request){
+    if(!"https".equals(request.getOrigin().getScheme())||!"appassets.androidplatform.net".equals(request.getOrigin().getHost())){request.deny();return;}
+    boolean video=false;for(String resource:request.getResources())if(PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource))video=true;
+    if(!video){request.deny();return;}
+    if(checkSelfPermission(Manifest.permission.CAMERA)==PackageManager.PERMISSION_GRANTED){request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});return;}
+    if(cameraRequest!=null){request.deny();return;}
+    cameraRequest=request;requestPermissions(new String[]{Manifest.permission.CAMERA},13);
+   }
+   @Override public void onPermissionRequestCanceled(PermissionRequest request){if(cameraRequest==request)cameraRequest=null;}
    @Override public boolean onShowFileChooser(WebView view,ValueCallback<Uri[]> callback,FileChooserParams chooserParams){
     if(fileChooserCallback!=null)fileChooserCallback.onReceiveValue(null); fileChooserCallback=callback;
     try{startActivityForResult(chooserParams.createIntent(),12);return true;}catch(Exception e){fileChooserCallback.onReceiveValue(null);fileChooserCallback=null;return false;}
@@ -73,6 +85,11 @@ public class MainActivity extends Activity {
    return new WebResourceResponse("image/jpeg",null,new ByteArrayInputStream(imageBytes));
   }catch(Exception e){return null;}
  }
+ @Override public void onRequestPermissionsResult(int requestCode,String[] permissions,int[] grantResults){
+  super.onRequestPermissionsResult(requestCode,permissions,grantResults);
+  if(requestCode==13&&cameraRequest!=null){PermissionRequest request=cameraRequest;cameraRequest=null;if(grantResults.length>0&&grantResults[0]==PackageManager.PERMISSION_GRANTED)request.grant(new String[]{PermissionRequest.RESOURCE_VIDEO_CAPTURE});else request.deny();}
+ }
+ @Override protected void onDestroy(){if(cameraRequest!=null){cameraRequest.deny();cameraRequest=null;}super.onDestroy();}
  @Override protected void onActivityResult(int request,int result,Intent data){
   super.onActivityResult(request,result,data);
   if(request==12&&fileChooserCallback!=null){fileChooserCallback.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result,data));fileChooserCallback=null;}
