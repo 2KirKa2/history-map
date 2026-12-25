@@ -2,12 +2,10 @@ function initHistoryTools(app){
   var map=app.map;
   var panel=document.createElement('section');
   var style=document.createElement('style');
-  style.textContent='#toolsOpen{position:absolute;top:66px;left:8px;z-index:806;background:var(--panel)}#extraPanel{position:absolute;top:112px;left:8px;z-index:890;width:min(380px,calc(100% - 16px));max-height:calc(100% - 160px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:var(--shadow)}#extraPanel h3{margin:0;font:700 18px var(--f-head)}#extraPanel p{margin:8px 0}#extraPanel .toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}#extraPanel button{min-height:36px}#extraPanel input[type=range]{width:100%;accent-color:var(--accent)}#extraPanel img{max-width:100%}#extraPanel .toolhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}#extraPanel .toolresult{display:grid;gap:6px;margin-top:8px}#extraPanel .toolresult button{text-align:left}#extraPanel .toolphoto{position:relative;overflow:hidden;background:var(--soft);aspect-ratio:4/3;border-radius:8px}#extraPanel .toolphoto img,#extraPanel .toolphoto video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#extraPanel .toolphoto video{object-fit:cover}#extraPanel textarea{width:100%}#extraPanel .toolscene{height:210px;display:grid;place-items:center;perspective:500px;background:var(--soft);overflow:hidden;border-radius:8px}#extraPanel .toolcube{position:relative;transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(-32deg);transition:transform .15s}#extraPanel .toolface{position:absolute;border:1px solid #62584c;background:#c0a789;backface-visibility:hidden}#extraPanel .toolface img{width:100%;height:100%;object-fit:fill}';
+  style.textContent='#extraPanel{position:absolute;top:66px;left:8px;z-index:890;width:min(380px,calc(100% - 16px));max-height:calc(100% - 115px);overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;box-shadow:var(--shadow)}#extraPanel h3{margin:0;font:700 18px var(--f-head)}#extraPanel p{margin:8px 0}#extraPanel .toolgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px}#extraPanel button{min-height:36px}#extraPanel input[type=range]{width:100%;accent-color:var(--accent)}#extraPanel img{max-width:100%}#extraPanel .toolhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}#extraPanel .toolresult{display:grid;gap:6px;margin-top:8px}#extraPanel .toolresult button{text-align:left}#extraPanel .toolphoto{position:relative;overflow:hidden;background:var(--soft);aspect-ratio:4/3;border-radius:8px}#extraPanel .toolphoto img,#extraPanel .toolphoto video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#extraPanel .toolphoto video{object-fit:cover}#extraPanel textarea{width:100%}#extraPanel .toolscene{height:210px;display:grid;place-items:center;perspective:500px;background:var(--soft);overflow:hidden;border-radius:8px}#extraPanel .toolcube{position:relative;transform-style:preserve-3d;transform:rotateX(-18deg) rotateY(-32deg);transition:transform .15s}#extraPanel .toolface{position:absolute;border:1px solid #62584c;background:#c0a789;backface-visibility:hidden}#extraPanel .toolface img{width:100%;height:100%;object-fit:fill}';
   document.head.appendChild(style);
-  var openBtn=document.createElement('button');
-  openBtn.id='toolsOpen';openBtn.className='btn ghost';openBtn.type='button';openBtn.textContent='Инструменты';
-  panel.id='extraPanel';panel.hidden=true;panel.setAttribute('aria-label','Инструменты истории');
-  document.querySelector('.stage').append(openBtn,panel);
+  panel.id='extraPanel';panel.hidden=true;panel.setAttribute('aria-label','Действие');
+  document.querySelector('.stage').appendChild(panel);
   var routeLayer=null,boundaryLayer=null,offlineLayer=null,stream=null,viewId=0;
   var streetData=[
     ['Москва','Тверская улица','улица Горького','Возвращено историческое название в 1990–1993 годах.','https://base.garant.ru/309618/53f89421bbdaf741eb2d1ecc4ddb4c33/'],
@@ -22,55 +20,19 @@ function initHistoryTools(app){
   function norm(x){return String(x||'').toLowerCase().replace(/ё/g,'е').replace(/[.,]/g,' ').replace(/\s+/g,' ').trim()}
   function btn(label,fn,box){var b=document.createElement('button');b.type='button';b.className='btn ghost';b.textContent=label;b.onclick=fn;(box||q('toolBody')).appendChild(b);return b}
   function stopCamera(){if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null}}
-  function close(){viewId++;stopCamera();panel.hidden=true;openBtn.setAttribute('aria-expanded','false')}
+  function close(){viewId++;stopCamera();panel.hidden=true}
   function page(title,html){
-    viewId++;stopCamera();panel.hidden=false;openBtn.setAttribute('aria-expanded','true');
-    panel.innerHTML='<div class="toolhead"><button id="toolBack" class="linkbtn" type="button">‹ Меню</button><h3>'+h(title)+'</h3><button id="toolClose" class="linkbtn" type="button" aria-label="Закрыть инструменты">✕</button></div><div id="toolBody">'+html+'</div>';
-    q('toolBack').onclick=menu;q('toolClose').onclick=close;
+    viewId++;stopCamera();document.body.classList.remove('side-open');panel.hidden=false;
+    panel.innerHTML='<div class="toolhead"><h3>'+h(title)+'</h3><button id="toolClose" class="linkbtn" type="button" aria-label="Закрыть">✕</button></div><div id="toolBody">'+html+'</div>';
+    q('toolClose').onclick=close;
   }
-  function menu(){
-    page('Инструменты','<div class="toolgrid" id="toolMenu"></div>');
-    var items=[['Машина времени',time],['Тогда и сейчас',compare],['Утраченные здания',lost],['История по адресу',address],['Маршруты',routes],['История улиц',streets],['Офлайн',offline],['Хронология',chronology],['3D-эскиз',model],['Народный архив',archive],['Камера и архив',camera],['Исторические границы',boundaries]];
-    for(let item of items)btn(item[0],item[1],q('toolMenu'));
-  }
-  openBtn.onclick=function(){panel.hidden?menu():close()};
   window.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
   document.addEventListener('visibilitychange',function(){if(document.hidden)stopCamera()});
   function needMap(){if(!app.offline)return true;alert('Для этого инструмента нужна библиотека карты.');return false}
-  function time(){
-    if(!needMap())return;
-    var opts=app.timeOptions();
-    if(!opts.length){page('Машина времени','<p>Для этой территории нет доступных выпусков.</p>');return}
-    var index=opts.findIndex(function(x){return x.value===app.historyChoice()});if(index<0)index=opts.length-1;
-    page('Машина времени','<p id="timeLabel"></p><input id="timeSlider" aria-label="Выпуск карты" type="range" min="0" max="'+(opts.length-1)+'" step="1" value="'+index+'"><div class="toolgrid"><button class="btn ghost" id="timePrev">Раньше</button><button class="btn ghost" id="timeNext">Позже</button></div><p class="note">Только доступные выпуски для текущей области. Дата выпуска не всегда равна дате съёмки.</p>');
-    function choose(i,apply){i=Math.max(0,Math.min(opts.length-1,i));q('timeSlider').value=i;q('timeLabel').textContent=opts[i].label;if(apply)app.chooseTime(opts[i].value)}
-    q('timeSlider').oninput=function(){choose(Number(this.value),false)};
-    q('timeSlider').onchange=function(){choose(Number(this.value),true)};
-    q('timePrev').onclick=function(){choose(Number(q('timeSlider').value)-1,true)};
-    q('timeNext').onclick=function(){choose(Number(q('timeSlider').value)+1,true)};
-    choose(index,false);
-  }
-  function lost(){
-    page('Утраченные здания','<p>Показать объекты, отмеченные в каталоге как утраченные.</p><div class="toolgrid" id="lostBtns"></div>');
-    btn('Только утраченные',function(){app.lostOnly(true);close()},q('lostBtns'));
-    btn('Все состояния',function(){app.lostOnly(false);close()},q('lostBtns'));
-  }
-  function placePicker(title,fn){
-    var selected=app.selected();if(selected){fn(selected);return}
-    page(title,'<label class="field">Найти объект<input id="placeQuery" placeholder="Название или город"></label><div class="toolresult" id="placeResults"></div>');
-    function show(){
-      var s=norm(q('placeQuery').value),box=q('placeResults');box.innerHTML='';
-      var found=app.places().filter(function(p){return !s||norm([p.name,p.locality,p.district,p.address].join(' ')).includes(s)}).slice(0,20);
-      for(let p of found)btn(p.name+' · '+(p.locality||p.district||''),function(){fn(p)},box);
-      if(!found.length)box.textContent='Нет совпадений.';
-    }
-    q('placeQuery').oninput=show;show();
-  }
   function photoList(place){return app.photos(place).filter(function(p){return p&&p.src&&!/^data:image\/svg/i.test(p.src)})}
   function photosSelect(photos,id){return '<select id="'+id+'">'+photos.map(function(p,i){return '<option value="'+i+'">'+h((p.y||'Без даты')+' · '+(p.cap||'Фото'))+'</option>'}).join('')+'</select>'}
   function setPhoto(img,p){img.onerror=function(){if(p.alternateSrc&&img.src!==p.alternateSrc){img.src=p.alternateSrc;return}img.onerror=null;img.removeAttribute('src');img.alt='Снимок недоступен'};img.src=app.src(p)}
   function credit(p){return p.credit&&/^https:\/\//.test(p.credit)?'<a href="'+h(p.credit)+'">'+h(p.cap||'Источник')+'</a>':h(p.cap||'Автор не указан')}
-  function compare(){placePicker('Тогда и сейчас',comparePlace)}
   function comparePlace(place){
     var photos=photoList(place),old=photos.filter(function(p){return p.k==='archive'}),modern=photos.filter(function(p){return p.k==='modern'});
     if(!old.length||!modern.length){
@@ -84,24 +46,6 @@ function initHistoryTools(app){
     q('oldPhoto').onchange=update;q('newPhoto').onchange=update;
     q('photoSplit').oninput=function(){q('oldImg').style.clipPath='inset(0 '+(100-Number(this.value))+'% 0 0)'};
     q('photoSplit').oninput();update();
-  }
-  function address(){
-    page('История по адресу','<form id="addressForm"><label class="field">Город, улица, номер дома<input id="addressText" required placeholder="Москва, Тверская, 10"></label><button class="btn" type="submit">Найти в каталоге</button></form><div class="toolresult" id="addressResults"></div><p class="note">Если сведений о доме нет, можно найти адрес на современной карте. История соседних зданий не является историей этого дома.</p>');
-    q('addressForm').onsubmit=function(e){
-      e.preventDefault();var text=q('addressText').value.trim(),tokens=norm(text).split(' ').filter(function(t){return !['улица','ул','дом','д','город','г','проспект','пр'].includes(t)});
-      var box=q('addressResults');box.innerHTML='';
-      var found=app.places().filter(function(p){var value=norm([p.name,p.address,p.locality,p.district].join(' '));return tokens.length&&tokens.every(function(t){return value.split(' ').includes(t)||(!/^\d+$/.test(t)&&value.includes(t))})}).slice(0,30);
-      for(let p of found)btn(p.name+' · '+(p.address||'Адрес уточняется'),function(){close();app.openPlace(p.id)},box);
-      if(!found.length)box.textContent='Точного совпадения в каталоге нет.';
-      var link=document.createElement('a');link.textContent='Поиск адреса на OpenStreetMap ↗';link.href='https://www.openstreetmap.org/search?query='+encodeURIComponent(text);box.appendChild(link);
-      var matches=streetData.filter(function(s){return tokens.some(function(t){return t.length>3&&norm(s.join(' ')).includes(t)})});
-      for(var s of matches){var p=document.createElement('p');p.textContent=s[0]+': '+s[1]+' — '+s[2]+'. '+s[3];box.appendChild(p)}
-    };
-  }
-  function streets(){
-    page('История улиц','<label class="field">Город или старое название<input id="streetSearch" placeholder="Например, Горького"></label><div class="toolresult" id="streetResults"></div><p class="note">Начальный справочник. Дополнительные названия можно искать в исторической карте.</p><a href="https://www.openhistoricalmap.org/">OpenHistoricalMap ↗</a>');
-    function show(){var s=norm(q('streetSearch').value);q('streetResults').innerHTML=streetData.filter(function(x){return norm(x.slice(0,4).join(' ')).includes(s)}).map(function(x){return '<div><strong>'+h(x[1])+'</strong><p>'+h(x[0]+' · '+x[2]+'. '+x[3])+'</p><a href="'+h(x[4])+'">Источник</a></div>'}).join('')||'Названия не найдены.'}
-    q('streetSearch').oninput=show;show();
   }
   function clearLayer(layer){if(layer&&map.hasLayer(layer))map.removeLayer(layer)}
   function routes(){
@@ -140,7 +84,6 @@ function initHistoryTools(app){
     q('chronYear').onchange=show;q('chronFilter').onchange=show;
     btn('Обновить',show,q('chronBtns'));btn('Сбросить год',function(){q('chronFilter').checked=false;show()},q('chronBtns'));show();
   }
-  function model(){placePicker('3D-эскиз',modelPlace)}
   function modelPlace(place){
     page('3D-эскиз','<p>'+h(place.name)+'</p><p class="note">Условный объём здания по введённым размерам. Это не историческая реконструкция и не обмер.</p><div class="toolscene"><div id="cube" class="toolcube"></div></div><label class="field">Ширина (м)<input id="modelW" type="range" min="4" max="60" value="20"></label><label class="field">Высота (м)<input id="modelH" type="range" min="4" max="60" value="15"></label><label class="field">Глубина (м)<input id="modelD" type="range" min="4" max="60" value="16"></label><label class="field">Поворот<input id="modelR" type="range" min="-180" max="180" value="-32"></label><p id="modelSize" class="note"></p>');
     function update(){
@@ -156,7 +99,6 @@ function initHistoryTools(app){
     }
     for(var id of ['modelW','modelH','modelD','modelR'])q(id).oninput=update;update();
   }
-  function camera(){placePicker('Камера и архив',cameraPlace)}
   function cameraPlace(place){
     var photos=photoList(place).filter(function(p){return p.k==='archive'});
     if(!photos.length){page('Камера и архив','<p>Для наложения нужен архивный снимок.</p>');btn('Открыть карточку',function(){close();app.openPlace(place.id)});return}
@@ -177,7 +119,6 @@ function initHistoryTools(app){
   function readFile(file){return new Promise(function(resolve,reject){var reader=new FileReader();reader.onload=function(){resolve(reader.result)};reader.onerror=reject;reader.readAsDataURL(file)})}
   function offline(){
     page('Офлайн','<p>Каталог и личные записи уже доступны в APK без интернета. Можно сохранить отдельный снимок с открытой лицензией или собственную карту с координатами.</p><div class="toolgrid" id="offlineBtns"></div><h4>Собственная карта</h4><form id="offlineForm"><label class="field">Изображение до 2 МБ<input id="offlineFile" type="file" accept="image/png,image/jpeg,image/webp" required></label><label class="field">Границы (юг, запад, север, восток)<input id="offlineBounds" placeholder="55.70,37.50,55.80,37.70" required></label><label class="field">Название и источник<input id="offlineName" required maxlength="200"></label><button class="btn" type="submit">Сохранить карту</button></form><p id="offlineStatus" class="note">Не скачивает массово тайлы Esri или OpenStreetMap.</p>');
-    btn('Сохранить фото',offlinePhoto,q('offlineBtns'));
     btn('Показать карту',showOffline,q('offlineBtns'));
     btn('Убрать карту',function(){hideOffline();app.normalMap()},q('offlineBtns'));
     btn('Удалить карту',function(){if(confirm('Удалить сохранённую карту?')){hideOffline();localStorage.removeItem('hm_offline_map');app.normalMap();q('offlineStatus').textContent='Карта удалена.'}},q('offlineBtns'));
@@ -196,7 +137,7 @@ function initHistoryTools(app){
     var b=[[saved.bounds[0],saved.bounds[1]],[saved.bounds[2],saved.bounds[3]]];
     offlineLayer=L.imageOverlay(saved.data,b).addTo(map);map.fitBounds(b);app.offlineCredit(saved.name);close();
   }
-  function offlinePhoto(){placePicker('Сохранить фото',function(place){
+  function offlinePhoto(place){
     var photos=photoList(place);
     page('Сохранить фото','<p>'+h(place.name)+'</p><p class="note">Сохраняйте только собственные снимки или изображения с разрешающей лицензией. Автор и источник сохраняются в карточке.</p>'+(photos.length?'<label class="field">Снимок'+photosSelect(photos,'offlinePhotoSelect')+'</label>':'<p>Нет доступных фотографий.</p>')+'<p class="note" id="savePhotoStatus"></p>');
     if(!photos.length)return;
@@ -207,10 +148,9 @@ function initHistoryTools(app){
       q('savePhotoStatus').textContent='Загрузка…';
       try{var r=await fetch(p.alternateSrc||p.src);if(!r.ok)throw Error('network');var blob=await r.blob();if(blob.size>1200000||!/^image\/(jpeg|png|webp)$/.test(blob.type))throw Error('size');var data=await readFile(blob);if(!app.savePhoto(p,data,place.id))throw Error('space');if(id===viewId)q('savePhotoStatus').textContent='Фото сохранено.'}catch(e){if(id===viewId)q('savePhotoStatus').textContent='Не удалось сохранить: сеть, размер снимка или место на устройстве.'}
     });
-  })}
+  }
   function archive(){
-    page('Народный архив','<p>Добавьте место, снимки и воспоминания. Личные записи хранятся на устройстве. Для публикации можно отправить материал на проверку через GitHub.</p><div class="toolgrid" id="archiveBtns"></div><p><a href="https://github.com/2KirKa2/history-map/issues/new?title=%D0%9D%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82">Предложить материал в общий каталог ↗</a></p><p class="note">Прикрепите источник, год, место и фото, если имеете право его публиковать. Публикация не автоматическая.</p><div id="archiveData"></div>');
-    btn('Добавить место',function(){close();app.addPlace()},q('archiveBtns'));
+    page('Мои записи','<p>Личные записи хранятся на устройстве. Можно создать резервную копию или отправить материал на проверку через GitHub.</p><div class="toolgrid" id="archiveBtns"></div><p><a href="https://github.com/2KirKa2/history-map/issues/new?title=%D0%9D%D0%BE%D0%B2%D1%8B%D0%B9%20%D0%B8%D1%81%D1%82%D0%BE%D1%80%D0%B8%D1%87%D0%B5%D1%81%D0%BA%D0%B8%D0%B9%20%D0%BE%D0%B1%D1%8A%D0%B5%D0%BA%D1%82">Предложить материал в общий каталог ↗</a></p><p class="note">Прикрепите источник, год, место и фото, если имеете право его публиковать. Публикация не автоматическая.</p><div id="archiveData"></div>');
     btn('Экспорт записей',function(){var data=JSON.stringify(app.exportArchive()),box=q('archiveData');box.innerHTML='<label class="field">Резервная копия<textarea id="archiveText" rows="5" readonly></textarea></label>';q('archiveText').value=data;btn('Копировать',function(){q('archiveText').select();if(navigator.clipboard)navigator.clipboard.writeText(data).catch(function(){});else document.execCommand('copy')},box);var a=document.createElement('a');a.textContent='Скачать JSON';a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download='mapsstoried-archive.json';box.appendChild(a)},q('archiveBtns'));
     btn('Импорт записей',function(){var box=q('archiveData');box.innerHTML='<label class="field">Файл резервной копии<input id="archiveFile" type="file" accept=".json,application/json"></label><label class="field">Или вставьте JSON<textarea id="archiveImport" rows="4"></textarea></label><p class="note" id="archiveStatus"></p>';q('archiveFile').onchange=function(){var f=this.files[0];if(!f||f.size>4000000)return;var r=new FileReader();r.onload=function(){if(q('archiveImport'))q('archiveImport').value=r.result};r.readAsText(f)};btn('Объединить',function(){try{var n=app.importArchive(JSON.parse(q('archiveImport').value));q('archiveStatus').textContent='Добавлено мест: '+n+'. Существующие записи не удалены.'}catch(e){q('archiveStatus').textContent='Неверный формат или недостаточно места.'}},box)},q('archiveBtns'));
   }
@@ -237,5 +177,12 @@ function initHistoryTools(app){
     btn('Убрать границы',function(){clearLayer(boundaryLayer);boundaryLayer=null;q('borderStatus').textContent='Слой скрыт.'},q('borderBtns'));
     q('borderFile').onchange=function(){var file=this.files[0],id=viewId;if(!file||file.size>3000000){q('borderStatus').textContent='Файл должен быть не больше 3 МБ.';return}var reader=new FileReader();reader.onload=function(){if(id!==viewId)return;try{var data=JSON.parse(reader.result),y=Number(q('borderYear').value);var layer=L.geoJSON(data,{style:{color:'#9c4a24',weight:3,fillOpacity:.08},filter:function(f){var p=f.properties||{},start=Number(String(p.start_date||p.start||'').slice(0,4)),end=Number(String(p.end_date||p.end||'').slice(0,4));return (!start||start<=y)&&(!end||end>=y)},onEachFeature:function(f,l){var p=f.properties||{};l.bindTooltip(h((p.name||'Пользовательская граница')+' · '+(p.start_date||p.start||'дата не указана')))}});clearLayer(boundaryLayer);boundaryLayer=layer.addTo(map);if(layer.getBounds().isValid())map.fitBounds(layer.getBounds(),{maxZoom:14});q('borderStatus').textContent='Показан пользовательский слой. Проверьте датировку и источник.'}catch(e){q('borderStatus').textContent='Не удалось прочитать GeoJSON.'}};reader.readAsText(file)};
   }
-  return {close:close,hideOffline:hideOffline,comparePlace:comparePlace,cameraPlace:cameraPlace,modelPlace:modelPlace};
+  function streetMatches(text){
+    var query=norm(text);
+    if(query.length<3)return [];
+    return streetData.filter(function(s){
+      return norm(s[1]).includes(query)||norm(s[2]).includes(query)||norm(s[0]+' '+s[1]).includes(query)||norm(s[0]+' '+s[2]).includes(query);
+    });
+  }
+  return {close:close,hideOffline:hideOffline,comparePlace:comparePlace,cameraPlace:cameraPlace,modelPlace:modelPlace,offlinePhoto:offlinePhoto,offline:offline,routes:routes,chronology:chronology,archive:archive,boundaries:boundaries,streetMatches:streetMatches};
 }
