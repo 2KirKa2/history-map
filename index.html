@@ -157,16 +157,32 @@ body.history-mode #map{background:#e8e7e2}
 .leaflet-bottom.leaflet-right{bottom:22px}
 #historyPanel{bottom:48px}
 @media(max-width:820px){#historyPanel{bottom:48px}body.history-mode .leaflet-control-zoom{margin-bottom:0}}
+html[data-theme="dark"]{color-scheme:dark;--bg:#0e1724;--panel:#172435;--ink:#e7eef6;--muted:#a9bacc;--line:#35475a;--accent:#77b9b1;--accent-ink:#102523;--soft:#26384b;--shadow:0 6px 24px #0006;--era-old:#e1b969;--era-sov:#ee9185;--era-90:#75c5bd;--era-now:#9bb2ff}
+html[data-theme="dark"] .leaflet-popup-content-wrapper,html[data-theme="dark"] .leaflet-popup-tip,html[data-theme="dark"] .leaflet-tooltip,html[data-theme="dark"] .leaflet-bar a{background:var(--panel);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] #mapCredits,html[data-theme="dark"] #mapNotice{background:var(--panel)!important;color:var(--ink)!important;border-color:var(--line)!important}
+html[data-theme="dark"] #mapCredits a{color:var(--accent)}
+html[data-theme="dark"] .fastPin,html[data-theme="dark"] .clusterPin{background:var(--panel);color:var(--ink)}
+html[data-theme="dark"] .btn:not(.ghost),html[data-theme="dark"] .modes button[aria-pressed=true],html[data-theme="dark"] .historyYears button[aria-pressed=true]{color:var(--accent-ink)}
+#themeBtn{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:4px 8px;float:right;margin-left:8px}
+.searchRow{display:flex;align-items:center;gap:6px;margin:0 18px 8px}.searchRow .search{margin:0;min-width:0;width:100%;flex:1}.searchRow .btn{flex:none;padding:9px 8px;font-size:12px}
+#geoResults{margin:0 18px 8px;max-height:160px;overflow:auto;flex:none}#geoResults button{display:block;width:100%;padding:7px;text-align:left;background:var(--panel);border:0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}#geoResults button:hover{background:var(--soft)}
+#worldPanel{position:absolute;bottom:48px;left:50%;transform:translateX(-50%);z-index:805;width:min(560px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:12px;padding:12px;max-height:46%;overflow:auto}
+#worldPanel p{margin:5px 0}#worldPanel input[type=range]{width:100%;accent-color:var(--accent)}#worldPanel select{background:var(--bg);border:1px solid var(--line);padding:5px;border-radius:6px}
+#worldPanel .worldControls{display:flex;align-items:center;gap:6px}#worldPanel .worldControls select{flex:1;min-width:0}#worldExpand{position:absolute;bottom:72px;left:8px;z-index:805}
+body.world-mode #map{background:#dbe7eb}html[data-theme="dark"] body.world-mode #map{background:#152a3a}
+body.world-mode #legend,body.world-mode #homeMap,body.world-mode #moscowMap{display:none}
+@media(max-width:820px){.modes{max-width:calc(100% - 79px);overflow:auto;scrollbar-width:none}.modes button{flex:none;padding:5px 6px;font-size:12px}#worldPanel{bottom:48px;width:calc(100% - 16px)}#themeBtn{font-size:12px}}
 </style>
 </head>
 <body>
 <div class="app">
   <aside class="side" id="side">
     <header>
-      <h1 class="brand">MapSStoried <small style="font:12px system-ui;color:var(--muted)">3.2</small></h1><button id="closeSide" class="linkbtn" type="button" style="float:right">К карте ×</button>
+      <h1 class="brand">MapSStoried <small style="font:12px system-ui;color:var(--muted)">3.3</small></h1><button id="themeBtn" type="button" aria-label="Переключить тему">☾</button><button id="closeSide" class="linkbtn" type="button" style="float:right">К карте ×</button>
       <p class="tag">Архивные снимки, спутник и личные впечатления на одной карте</p>
     </header>
-    <input id="q" class="search" type="search" placeholder="Название или адрес" aria-label="Поиск по названию или адресу">
+    <div class="searchRow"><input id="q" class="search" type="search" placeholder="Название или адрес" aria-label="Поиск по названию или адресу"><button class="btn ghost" id="geoSearch" type="button">На карте</button></div>
+    <div id="geoResults" class="note" role="status" hidden></div>
     <div id="searchExtra" hidden style="margin:0 18px 8px;max-height:116px;overflow:auto" class="note"></div>
     <div class="filters"><div class="field"><label for="district">Регион или район Москвы</label><select id="district"><option value="">Вся Россия</option><option>Текстильщики</option><option>Печатники</option><option>Остальная Москва</option><option>Люблино</option><option>Нагатинский Затон</option><option>Кузьминки</option><option>Центр Москвы</option><option>Север Москвы</option><option>Восток Москвы</option><option>Юг Москвы</option><option>Запад Москвы</option><option>Метро Москвы</option><option>Московская область</option></select></div>
       <div class="fgroup"><h3>Эпоха</h3><div class="chips" id="fEra"></div></div>
@@ -184,8 +200,19 @@ body.history-mode #map{background:#e8e7e2}
     <button class="btn ghost openside" id="openSide" type="button" style="background:var(--panel)">Места</button>
     <div class="modes" role="group" aria-label="Слой карты">
       <button type="button" data-mode="map" aria-pressed="true">Схема</button>
-      <button type="button" data-mode="sat">Спутник</button><button type="button" data-mode="history">Прошлое</button>
+      <button type="button" data-mode="sat">Спутник</button><button type="button" data-mode="history">Прошлое</button><button type="button" data-mode="world">Атлас</button>
     </div>
+    <section id="worldPanel" hidden aria-label="Исторический атлас мира">
+      <div class="historyHead"><strong>История мира</strong><button class="linkbtn" id="closeWorld" type="button">Свернуть</button></div>
+      <div class="worldControls"><button class="btn ghost" id="worldPrev" type="button" aria-label="Предыдущий год">‹</button><select id="worldYear" aria-label="Год исторической карты"></select><button class="btn ghost" id="worldNext" type="button" aria-label="Следующий год">›</button></div>
+      <input id="worldTime" type="range" min="0" max="1" value="0" aria-label="Шкала исторических дат">
+      <div class="historyRow"><span class="note">3000 до н. э.</span><span class="note">Современность</span></div>
+      <p class="note" id="worldStatus" role="status"></p><label class="check"><input id="worldPins" type="checkbox"> Показывать метки каталога</label>
+      <div class="historyRow"><button class="linkbtn" id="worldHome" type="button">Весь мир</button><button class="linkbtn" id="worldRetry" type="button">Обновить</button><button class="linkbtn" id="worldLocal" type="button">Границы региона</button></div>
+      <p class="note">Исторические территории и культурные области приблизительны; подложка показывает современную береговую линию. Нажмите на территорию, чтобы узнать её название.</p>
+      <p class="note"><a href="https://github.com/aourednik/historical-basemaps">Historical Basemaps</a> · <a href="https://github.com/aourednik/historical-basemaps/blob/master/LICENSE">GPL-3.0</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
+    </section>
+    <button id="worldExpand" class="btn" type="button" hidden>Эпохи ▾</button>
     <section id="historyPanel" hidden aria-label="Исторические карты России">
 <div class="historyHead"><strong>Исторические карты</strong><button id="closeHistory" class="linkbtn" type="button">Свернуть</button></div>
 <div class="historyYears" id="historyYears" aria-label="Быстрый выбор года"><button data-year="a1912">1912</button><button data-year="a1941map">1941 (план)</button><button data-year="a1941">1941 (аэро)</button><button data-year="a1942">1942</button><button data-year="a1954">1954</button><button data-year="a1968">1968</button><button data-year="a1970">1970</button><button data-year="a1972">1972</button><button data-year="a1979">1979</button><button data-year="sp1833">1833 СПб</button><button data-year="sp1849">1849 СПб</button><button data-year="sp1880">1880 СПб</button><button data-year="sp1916">1916 СПб</button><button data-year="wb2014">2014</button><button data-year="wb2015">2015</button><button data-year="wb2016">2016</button><button data-year="wb2017">2017</button><button data-year="wb2018">2018</button><button data-year="wb2019">2019</button><button data-year="wb2020">2020</button><button data-year="wb2021">2021</button><button data-year="wb2022">2022</button><button data-year="wb2023">2023</button><button data-year="wb2024">2024</button></div>
@@ -836,11 +863,14 @@ function updateMapCredits(){
  var osmCredit='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
  var satCredit='Esri · Maxar · Earthstar Geographics';
  var archiveCredit=isWayback($('#historyYear').value)?'<a href="https://livingatlas.arcgis.com/wayback/">Esri Wayback</a> · Maxar · Earthstar Geographics':archives[$('#historyYear').value]?'<a href="https://commons.wikimedia.org/">Wikimedia Commons</a> · Wikimaps Warper':'NASA GIBS · USGS';
- var line=mode==='history'?archiveCredit+($('#historyFallback').checked?' · '+osmCredit:''):mode==='sat'?satCredit:osmCredit;
+ var line=mode==='world'?(worldYearValue()===2026?osmCredit:'<a href="https://github.com/aourednik/historical-basemaps">Historical Basemaps</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a>'):mode==='history'?archiveCredit+($('#historyFallback').checked?' · '+osmCredit:''):mode==='sat'?satCredit:osmCredit;
  $('#creditLine').innerHTML=line;
 }
 function setMode(m){
  if(historyTools)historyTools.hideOffline();
+ if(m!=='world')removeWorld();
+ $('#worldPanel').hidden=m!=='world';$('#worldExpand').hidden=true;
+ document.body.classList.toggle('world-mode',m==='world');
  if(mode===m&&m==='history'&&historyLayer){$('#historyPanel').hidden=false;$('#historyExpand').hidden=true;return}
  mode=m;updateMapCredits();$('#mapNotice').hidden=!(offline);$('#historyPanel').hidden=m!=='history';$('#historyExpand').hidden=true;document.body.classList.toggle('history-mode',m==='history');
  removeHistory();document.querySelectorAll('.modes button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.mode===m)});
@@ -849,6 +879,7 @@ function setMode(m){
  if(!offline){map.closePopup();map.invalidateSize({pan:false});}
  if(m==='sat')sat.addTo(map);
  else if(m==='history')loadHistory();
+ else if(m==='world'){if(!worldVisited&&!offline){map.setView([25,15],2);worldVisited=true}loadWorld()}
  else osm.addTo(map);
  render();
 }
@@ -957,6 +988,7 @@ function drawMap(){
   if(offline)return;
   var places=visible();
   if(mode==='history'&&!$('#historyPins').checked)places=[];
+  if(mode==='world'&&!$('#worldPins').checked)places=[];
   var zoom=map.getZoom();
   var mapBounds=map.getBounds().pad(.15);
   var placeGroups=groupPlacesOnMap(places,zoom,mapBounds);
@@ -1046,10 +1078,10 @@ map.on('moveend',drawMap);
 $('#district').onchange=function(){render();var v=visible().filter(function(p){return p.ll});if(v.length===1)map.setView(v[0].ll,15);else if(v.length>1&&!offline)map.fitBounds(v.map(function(p){return p.ll}),{padding:[35,35],maxZoom:15});};
 $('#fFav').onchange=render;
 $('#closeSide').onclick=function(){document.body.classList.remove('side-open')};
-var searchTimer;$('#q').oninput=function(e){filters.searchText=e.target.value;clearTimeout(searchTimer);searchTimer=setTimeout(render,200)};
+var searchTimer;$('#q').oninput=function(e){filters.searchText=e.target.value;clearGeo();clearTimeout(searchTimer);searchTimer=setTimeout(render,200)};
 $('#fArch').onchange=function(e){filters.onlyArchivePhotos=e.target.checked;render()};
 $('#reset').onclick=function(){
-  historyFilterYear=null;
+  historyFilterYear=null;clearGeo();
   filters.era=new Set(ERAS.map(function(e){return e.id}));filters.type=new Set(TYPES);filters.status=new Set(STATUSES);filters.onlyArchivePhotos=false;filters.searchText='';
   $('#district').value='';$('#fFav').checked=false;$('#q').value='';$('#fArch').checked=false;buildFilters();render();
 };
@@ -1452,6 +1484,164 @@ if(typeof initHistoryTools==='function'){
   $('#historyBorders').onclick=historyTools.boundaries;
   $('#offlineMaps').onclick=historyTools.offline;
 }
+
+var worldYears=[-3000,-2000,-1500,-1000,-700,-500,-400,-323,-300,-200,-100,-1,100,200,300,400,500,600,700,800,900,1000,1100,1200,1279,1300,1400,1492,1500,1530,1600,1650,1700,1715,1783,1800,1815,1871,1872,1873,1878,1879,1880,1900,1914,1920,1930,1938,1945,1960,1994,2000,2010,2012,2026];
+var worldIndex=worldYears.indexOf(1914),worldVisited=false,worldLayer=null,landLayer=null,landData=null,worldAbort=null,worldCache=new Map(),worldRequest=0;
+var worldBase='https://raw.githubusercontent.com/aourednik/historical-basemaps/2bc211ee968eef5706857a171e68c199ae47c80f/geojson/';
+var landUrl='https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/geojson/ne_110m_land.geojson';
+function worldYearValue(){return worldYears[worldIndex]}
+function yearLabel(year){return year===2026?'Современная карта':year<0?Math.abs(year)+' до н. э.':String(year)+' г.'}
+function removeWorld(){
+  worldRequest++;
+  if(worldAbort){worldAbort.abort();worldAbort=null}
+  if(worldLayer&&map.hasLayer(worldLayer))map.removeLayer(worldLayer);
+  if(landLayer&&map.hasLayer(landLayer))map.removeLayer(landLayer);
+  worldLayer=null;landLayer=null;
+}
+function worldColor(name){
+  var hash=0;for(var char of String(name||''))hash=(hash*31+char.charCodeAt(0))|0;
+  return 'hsl('+Math.abs(hash%360)+',48%,53%)';
+}
+async function getGeoJSON(url,signal){
+  var response=await fetch(url,{signal:signal});
+  if(!response.ok)throw Error('HTTP '+response.status);
+  var data=await response.json();
+  if(data.type!=='FeatureCollection'||!Array.isArray(data.features))throw Error('GeoJSON');
+  return data;
+}
+async function loadWorld(){
+  if(mode!=='world')return;
+  removeWorld();
+  if(map.hasLayer(osm))map.removeLayer(osm);
+  var year=worldYearValue(),status=$('#worldStatus'),id=worldRequest;
+  updateMapCredits();
+  if(offline){status.textContent='Карта недоступна.';return}
+  if(year===2026){osm.addTo(map);status.textContent='Современная карта OpenStreetMap. Это не исторический снимок 2026 года.';return}
+  status.textContent='Загрузка территорий за '+yearLabel(year)+'…';
+  var controller=new AbortController();worldAbort=controller;
+  var timer=setTimeout(function(){controller.abort()},22000);
+  try{
+    if(!landData){try{landData=await getGeoJSON(landUrl,controller.signal)}catch(error){}}
+    if(id!==worldRequest||mode!=='world')return;
+    if(landData)landLayer=L.geoJSON(landData,{interactive:false,style:{stroke:false,fillColor:document.documentElement.dataset.theme==='dark'?'#435b61':'#eee9d9',fillOpacity:1}}).addTo(map);
+    var data=worldCache.get(year);
+    if(!data){
+      var filename=year<0?'world_bc'+Math.abs(year)+'.geojson':'world_'+year+'.geojson';
+      data=await getGeoJSON(worldBase+filename,controller.signal);
+      if(id!==worldRequest||mode!=='world')return;
+      worldCache.set(year,data);
+      if(worldCache.size>4)worldCache.delete(worldCache.keys().next().value);
+    }
+    if(id!==worldRequest||mode!=='world')return;
+    worldLayer=L.geoJSON(data,{
+      filter:function(f){return f.geometry&&['Polygon','MultiPolygon'].includes(f.geometry.type)},
+      style:function(f){
+        var p=f.properties||{},approx=Number(p.BORDERPRECISION||1)<3;
+        return {color:'#655e56',weight:approx?0.8:1.2,dashArray:approx?'4 3':null,fillColor:worldColor(p.SUBJECTO||p.NAME),fillOpacity:.65};
+      },
+      onEachFeature:function(f,layer){
+        var p=f.properties||{},name=String(p.NAME||'Территория'),box=document.createElement('div'),heading=document.createElement('strong');
+        heading.textContent=name;box.appendChild(heading);
+        var label=document.createElement('p');label.textContent=yearLabel(year)+' · '+(Number(p.BORDERPRECISION||1)<3?'Приблизительные границы':'Границы по источнику');box.appendChild(label);
+        if(p.SUBJECTO&&p.SUBJECTO!==p.NAME){var subject=document.createElement('p');subject.textContent='Связь с территорией: '+p.SUBJECTO;box.appendChild(subject)}
+        var source=document.createElement('a');source.href='https://github.com/aourednik/historical-basemaps';source.textContent='Источник';box.appendChild(source);
+        layer.bindPopup(box);layer.bindTooltip(esc(name),{sticky:true});
+      }
+    }).addTo(map);
+    status.textContent='Загружено территорий: '+worldLayer.getLayers().length+'. '+yearLabel(year)+(landData?'':' · Береговая подложка недоступна.');
+  }catch(error){if(id===worldRequest&&mode==='world')status.textContent='Исторический слой не загрузился. Повторите или выберите другую дату.'}
+  finally{clearTimeout(timer);if(worldAbort===controller)worldAbort=null}
+}
+function selectWorld(index,apply){
+  worldIndex=Math.max(0,Math.min(worldYears.length-1,Number(index)||0));
+  $('#worldYear').value=String(worldIndex);$('#worldTime').value=String(worldIndex);
+  $('#worldPrev').disabled=worldIndex===0;$('#worldNext').disabled=worldIndex===worldYears.length-1;
+  if(apply)loadWorld();else $('#worldStatus').textContent=yearLabel(worldYearValue())+' · Отпустите ползунок для загрузки.';
+}
+function initWorld(){
+  var yearSelect=$('#worldYear');
+  for(var i=0;i<worldYears.length;i++){var option=document.createElement('option');option.value=String(i);option.textContent=yearLabel(worldYears[i]);yearSelect.appendChild(option)}
+  $('#worldTime').max=String(worldYears.length-1);
+  selectWorld(worldIndex,false);
+  yearSelect.onchange=function(){selectWorld(this.value,true)};
+  $('#worldTime').oninput=function(){selectWorld(this.value,false)};
+  $('#worldTime').onchange=function(){selectWorld(this.value,true)};
+  $('#worldPrev').onclick=function(){selectWorld(worldIndex-1,true)};
+  $('#worldNext').onclick=function(){selectWorld(worldIndex+1,true)};
+  $('#worldRetry').onclick=loadWorld;
+  $('#worldPins').onchange=render;
+  $('#worldHome').onclick=function(){if(!offline)map.setView([25,15],2)};
+  $('#worldLocal').onclick=function(){if(historyTools)historyTools.boundaries()};
+  $('#closeWorld').onclick=function(){$('#worldPanel').hidden=true;$('#worldExpand').hidden=false};
+  $('#worldExpand').onclick=function(){$('#worldPanel').hidden=false;$('#worldExpand').hidden=true};
+}
+function setTheme(dark){
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  $('#themeBtn').textContent=dark?'☀':'☾';
+  $('#themeBtn').setAttribute('aria-label',dark?'Светлая тема':'Тёмная тема');
+  $('#themeBtn').title=dark?'Светлая тема':'Тёмная тема';
+  save('hm_theme',dark?'dark':'light');
+  if(landLayer)landLayer.setStyle({fillColor:dark?'#435b61':'#eee9d9'});
+}
+var geoRequest=0,geoAbort=null,geoCache=new Map(),lastGeo=0;
+function clearGeo(){
+  geoRequest++;
+  if(geoAbort){geoAbort.abort();geoAbort=null}
+  $('#geoResults').hidden=true;$('#geoResults').textContent='';
+  $('#geoSearch').disabled=false;
+}
+function geoLabel(p){
+  var parts=[];
+  for(var value of [p.name,p.street,p.housenumber,p.city,p.state,p.country])if(value&&!parts.includes(value))parts.push(value);
+  return parts.join(', ')||'Место';
+}
+function showGeo(features){
+  var box=$('#geoResults');box.textContent='';box.hidden=false;
+  for(let f of features){
+    var coords=f.geometry&&f.geometry.coordinates;
+    if(!Array.isArray(coords)||coords.length!==2||!coords.every(Number.isFinite)||Math.abs(coords[0])>180||Math.abs(coords[1])>90)continue;
+    var name=geoLabel(f.properties||{}),b=document.createElement('button');b.type='button';b.textContent=name;
+    b.onclick=function(){
+      closeCard();if(historyTools)historyTools.close();
+      $('#q').value='';filters.searchText='';$('#district').value='';clearGeo();
+      setMode('map');document.body.classList.remove('side-open');
+      var p=f.properties||{},extent=p.extent;
+      if(Array.isArray(extent)&&extent.length===4&&extent.every(Number.isFinite)&&extent[0]<extent[2])map.fitBounds([[Math.min(extent[1],extent[3]),extent[0]],[Math.max(extent[1],extent[3]),extent[2]]],{maxZoom:17,padding:[25,25]});
+      else map.setView([coords[1],coords[0]],p.osm_value==='country'?5:p.osm_value==='city'?11:16);
+      var text=document.createElement('span');text.textContent=name+' · Современный адрес';
+      L.popup().setLatLng([coords[1],coords[0]]).setContent(text).openOn(map);
+    };
+    box.appendChild(b);
+  }
+  if(!box.childElementCount)box.textContent='Ничего не найдено.';
+  var a=document.createElement('a');a.href='https://www.openstreetmap.org/copyright';a.textContent='© OpenStreetMap · Photon';a.style.display='block';a.style.marginTop='5px';box.appendChild(a);
+}
+async function geoSearch(){
+  var query=$('#q').value.trim(),box=$('#geoResults');
+  if(offline){box.hidden=false;box.textContent='Карта недоступна.';return}
+  if(query.length<2){box.hidden=false;box.textContent='Введите город, страну или адрес.';return}
+  clearGeo();box.hidden=false;
+  var key=query.toLowerCase(),cached=geoCache.get(key);
+  if(cached){showGeo(cached);return}
+  if(Date.now()-lastGeo<1500){box.textContent='Повторите запрос чуть позже.';return}
+  lastGeo=Date.now();var id=geoRequest,controller=new AbortController();geoAbort=controller;
+  $('#geoSearch').disabled=true;box.textContent='Поиск на карте…';
+  var timer=setTimeout(function(){controller.abort()},12000);
+  try{
+    var data=await getGeoJSON('https://photon.komoot.io/api/?limit=5&q='+encodeURIComponent(query),controller.signal);
+    if(id!==geoRequest)return;
+    geoCache.set(key,data.features);if(geoCache.size>30)geoCache.delete(geoCache.keys().next().value);
+    showGeo(data.features);
+  }catch(error){
+    if(id===geoRequest){box.textContent='Поиск недоступен. ';var link=document.createElement('a');link.textContent='Открыть OpenStreetMap';link.href='https://www.openstreetmap.org/search?query='+encodeURIComponent(query);box.appendChild(link)}
+  }finally{clearTimeout(timer);if(id===geoRequest){geoAbort=null;$('#geoSearch').disabled=false}}
+}
+initWorld();
+setTheme(load('hm_theme','light')==='dark');
+$('#themeBtn').onclick=function(){setTheme(document.documentElement.dataset.theme!=='dark')};
+$('#geoSearch').onclick=geoSearch;
+$('#q').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();geoSearch()}});
+
 buildFilters();setMode('map');showRussia();
 window.addEventListener('keydown',function(e){if(e.key==='Escape'){pick(false);$('#dlg').hidden=true}});
 })();
