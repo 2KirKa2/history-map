@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>MapSStoried — отдельная антивоенная демоверсия</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#f3f4f2;font:14px system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+header{flex:none;padding:7px 12px;background:#1f3031;color:white;font-size:12px;text-align:center}
+iframe{border:0;display:block;width:100%;flex:1;min-height:0}
+</style>
+</head>
+<body>
+<header>MapSStoried · отдельная антивоенная демоверсия</header>
+<iframe id="demo" src="./index.html" title="Историческая карта"></iframe>
+<script>
+var demo=document.getElementById('demo');
+demo.addEventListener('load',function(){
+  var doc=demo.contentDocument;
+  if(!doc||!doc.querySelector('.stage')||doc.getElementById('peaceDemoFlag'))return;
+  var stage=doc.querySelector('.stage');
+  var style=doc.createElement('style');
+  style.textContent='#peaceDemoFlag{position:absolute;inset:0 auto 0 0;width:50%;z-index:410;background:linear-gradient(to bottom,rgba(0,87,183,.55) 0%,rgba(0,87,183,.55) 50%,rgba(255,215,0,.62) 50%,rgba(255,215,0,.62) 100%);pointer-events:none}#peaceDemoText{position:absolute;left:50%;top:43%;transform:translate(-50%,-50%);width:min(520px,calc(100% - 34px));z-index:690;padding:18px 20px;text-align:center;background:rgba(15,26,38,.91);color:#fff;border-radius:14px;box-shadow:0 6px 24px #0004;pointer-events:none}#peaceDemoText h2{margin:0 0 8px;font:800 clamp(24px,5vw,46px)/1.1 system-ui,sans-serif;letter-spacing:.025em}#peaceDemoText p{margin:6px 0;font:600 clamp(13px,2.4vw,17px)/1.45 system-ui,sans-serif}#peaceDemoText small{display:block;color:#dce7f0;margin-top:12px;font:12px system-ui,sans-serif}';
+  doc.head.appendChild(style);
+  var flag=doc.createElement('div');
+  flag.id='peaceDemoFlag';
+  flag.setAttribute('role','img');
+  flag.setAttribute('aria-label','Флаг Украины на половине карты');
+  stage.appendChild(flag);
+  var text=doc.createElement('section');
+  text.id='peaceDemoText';
+  text.innerHTML='<h2>НЕТ ВОЙНЕ</h2><p>Нет войне России против Украины.</p><p>Мир Украине. Жизнь людей важнее территорий.</p><p>Прекратить боевые действия. Защитить мирных жителей. Вернуть людей домой.</p><small>Синее небо. Жёлтое поле. Мирное будущее.</small>';
+  stage.appendChild(text);
+});
+</script>
+</body>
+</html>
