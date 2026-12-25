@@ -178,7 +178,7 @@ body.world-mode #legend,body.world-mode #homeMap,body.world-mode #moscowMap{disp
 <div class="app">
   <aside class="side" id="side">
     <header>
-      <h1 class="brand">MapSStoried <small style="font:12px system-ui;color:var(--muted)">3.3</small></h1><button id="themeBtn" type="button" aria-label="Переключить тему">☾</button><button id="closeSide" class="linkbtn" type="button" style="float:right">К карте ×</button>
+      <h1 class="brand">MapSStoried <small style="font:12px system-ui;color:var(--muted)">3.4</small></h1><button id="themeBtn" type="button" aria-label="Переключить тему">☾</button><button id="closeSide" class="linkbtn" type="button" style="float:right">К карте ×</button>
       <p class="tag">Архивные снимки, спутник и личные впечатления на одной карте</p>
     </header>
     <div class="searchRow"><input id="q" class="search" type="search" placeholder="Название или адрес" aria-label="Поиск по названию или адресу"><button class="btn ghost" id="geoSearch" type="button">На карте</button></div>
@@ -206,11 +206,14 @@ body.world-mode #legend,body.world-mode #homeMap,body.world-mode #moscowMap{disp
       <div class="historyHead"><strong>История мира</strong><button class="linkbtn" id="closeWorld" type="button">Свернуть</button></div>
       <div class="worldControls"><button class="btn ghost" id="worldPrev" type="button" aria-label="Предыдущий год">‹</button><select id="worldYear" aria-label="Год исторической карты"></select><button class="btn ghost" id="worldNext" type="button" aria-label="Следующий год">›</button></div>
       <input id="worldTime" type="range" min="0" max="1" value="0" aria-label="Шкала исторических дат">
-      <div class="historyRow"><span class="note">3000 до н. э.</span><span class="note">Современность</span></div>
+      <div class="historyRow"><span class="note">5000 до н. э.</span><span class="note">Современность</span></div>
       <p class="note" id="worldStatus" role="status"></p><label class="check"><input id="worldPins" type="checkbox"> Показывать метки каталога</label>
       <div class="historyRow"><button class="linkbtn" id="worldHome" type="button">Весь мир</button><button class="linkbtn" id="worldRetry" type="button">Обновить</button><button class="linkbtn" id="worldLocal" type="button">Границы региона</button></div>
-      <p class="note">Исторические территории и культурные области приблизительны; подложка показывает современную береговую линию. Нажмите на территорию, чтобы узнать её название.</p>
-      <p class="note"><a href="https://github.com/aourednik/historical-basemaps">Historical Basemaps</a> · <a href="https://github.com/aourednik/historical-basemaps/blob/master/LICENSE">GPL-3.0</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a></p>
+      <div class="historyRow"><button class="linkbtn" id="worldRussia" type="button">СССР · 1941</button><button class="linkbtn" id="worldDetails" type="button">Улицы и здания</button><button class="linkbtn" id="worldClearDetails" type="button">Скрыть детали</button></div>
+      <p class="note" id="worldDetailStatus" role="status">Приблизьте район для поиска исторических улиц и домов.</p>
+      <details><summary>Документы и архивные карты</summary><div id="worldDocs" class="archiveLinks"></div></details>
+      <p class="note">Исторические территории и культурные области приблизительны; с 1886 по 2019 год показано состояние на 1 января. Подложка — современная береговая линия. Нажмите на территорию, чтобы узнать её название.</p>
+      <p class="note"><a href="https://github.com/aourednik/historical-basemaps">Historical Basemaps</a> · <a href="https://github.com/aourednik/historical-basemaps/blob/master/LICENSE">GPL-3.0</a> · <a href="https://icr.ethz.ch/data/cshapes/">CShapes 2.0</a> (<a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>) · <a href="https://www.naturalearthdata.com/">Natural Earth</a> · <a href="https://www.openhistoricalmap.org/">OpenHistoricalMap</a></p>
     </section>
     <button id="worldExpand" class="btn" type="button" hidden>Эпохи ▾</button>
     <section id="historyPanel" hidden aria-label="Исторические карты России">
@@ -218,7 +221,7 @@ body.world-mode #legend,body.world-mode #homeMap,body.world-mode #moscowMap{disp
 <div class="historyYears" id="historyYears" aria-label="Быстрый выбор года"><button data-year="a1912">1912</button><button data-year="a1941map">1941 (план)</button><button data-year="a1941">1941 (аэро)</button><button data-year="a1942">1942</button><button data-year="a1954">1954</button><button data-year="a1968">1968</button><button data-year="a1970">1970</button><button data-year="a1972">1972</button><button data-year="a1979">1979</button><button data-year="sp1833">1833 СПб</button><button data-year="sp1849">1849 СПб</button><button data-year="sp1880">1880 СПб</button><button data-year="sp1916">1916 СПб</button><button data-year="wb2014">2014</button><button data-year="wb2015">2015</button><button data-year="wb2016">2016</button><button data-year="wb2017">2017</button><button data-year="wb2018">2018</button><button data-year="wb2019">2019</button><button data-year="wb2020">2020</button><button data-year="wb2021">2021</button><button data-year="wb2022">2022</button><button data-year="wb2023">2023</button><button data-year="wb2024">2024</button></div>
 <label class="historyRow">Период <select id="historyYear"><optgroup id="waybackYears" label="Спутниковые карты Esri — вся Россия"><option value="wb2014" selected>2014 — спутниковая карта (выпуск)</option><option value="wb2015">2015 — спутниковая карта (выпуск)</option><option value="wb2016">2016 — спутниковая карта (выпуск)</option><option value="wb2017">2017 — спутниковая карта (выпуск)</option><option value="wb2018">2018 — спутниковая карта (выпуск)</option><option value="wb2019">2019 — спутниковая карта (выпуск)</option><option value="wb2020">2020 — спутниковая карта (выпуск)</option><option value="wb2021">2021 — спутниковая карта (выпуск)</option><option value="wb2022">2022 — спутниковая карта (выпуск)</option><option value="wb2023">2023 — спутниковая карта (выпуск)</option><option value="wb2024">2024 — спутниковая карта (выпуск)</option></optgroup><optgroup label="Исторические планы Петербурга"><option value="sp1833">1833 — Петербург</option><option value="sp1849">1849 — Петербург</option><option value="sp1880">1880 — Петербург</option><option value="sp1916">1916 — Петроград</option></optgroup><optgroup label="Архивы Москвы"><option value="a1912">1912 — план Москвы</option><option value="a1941map">1941 — план города</option><option value="a1941">1941 — аэрофотосъёмка</option><option value="a1942">1942 — аэрофотосъёмка</option><option value="a1954">1954 — обзорная карта</option><option value="a1968">1968 — CORONA (детальный снимок)</option><option value="a1970">1970 — CORONA (детальный снимок)</option><option value="a1972">1972 — CORONA (юг Москвы)</option><option value="a1979">1979 — HEXAGON</option></optgroup><optgroup label="Дополнительные обзорные слои (без детализации домов)"><option value="1985-12-01">1983–1985 — Landsat</option><option value="1990-12-01">1988–1990 — Landsat</option><option value="2000-12-01">1998–2000 — Landsat</option><option value="daily">С 2000 — MODIS по дате</option></optgroup></select></label>
 <div id="internalArchive"><label class="historyRow" id="waybackReleaseWrap" hidden>Выпуск карты <select id="waybackRelease"></select></label><p class="note" id="waybackCatalogStatus" hidden></p><label id="historyDayWrap" hidden>Дата <input id="historyDay" type="date" min="2000-02-24" value="2024-07-15" max="2026-12-14"></label><label class="historyRow" id="frameWrap" hidden>Район съёмки <select id="historyFrame" aria-label="Выбрать архивный кадр"></select></label><p class="note" id="historyInfo"></p><p id="historyState" class="note" role="status"></p><p class="note">Приблизьте карту до улиц. Дата выпуска Esri может отличаться от даты съёмки; детализация зависит от места. Старые планы покрывают только указанный город. Современная схема в пробелах всегда подписана.</p><div class="historyRow"><button class="linkbtn" id="showCoverage" type="button">К снимку</button><button class="linkbtn" id="retryHistory" type="button">Обновить</button><button class="linkbtn" id="historyStreetMap" type="button">Современные улицы и дома</button></div><details><summary>Источники снимков</summary><div id="archiveSources" class="archiveLinks"></div></details><a id="worldviewLink" hidden href="https://worldview.earthdata.nasa.gov/">Источник NASA ↗</a></div>
-<label class="check" style="margin-top:8px"><input type="checkbox" id="historyFallback" checked> В пробелах показывать современную схему (не история)</label><label class="check" style="margin-top:8px"><input type="checkbox" id="historyPins"> Исторические метки</label><div class="historyRow" style="margin-top:8px"><button class="linkbtn" id="historyEvents" type="button">События по годам</button><button class="linkbtn" id="historyBorders" type="button">Границы</button><button class="linkbtn" id="offlineMaps" type="button">Своя офлайн-карта</button></div>
+<label class="check" style="margin-top:8px"><input type="checkbox" id="historyFallback" checked> В пробелах показывать современную схему (не история)</label><label class="check" style="margin-top:8px"><input type="checkbox" id="historyPins"> Исторические метки</label><div class="historyRow" style="margin-top:8px"><button class="linkbtn" id="historyEvents" type="button">События по годам</button><button class="linkbtn" id="historyBorders" type="button">Границы</button><button class="linkbtn" id="history1941" type="button">СССР 1941</button><button class="linkbtn" id="offlineMaps" type="button">Своя офлайн-карта</button></div>
 </section><button id="historyExpand" class="btn" hidden type="button">Годы ▾</button><button id="homeMap" class="btn ghost" type="button" aria-label="Обзор всей России">Вся Россия</button><button id="moscowMap" class="btn ghost" type="button" aria-label="Вернуться в Москву" style="position:absolute;z-index:802;bottom:28px;left:122px;background:var(--panel)">Москва</button>
     <div class="lbl" id="lblL">Схема</div><div class="lbl" id="lblR">Спутник</div>
     <div class="legend" id="legend"></div>
@@ -863,7 +866,7 @@ function updateMapCredits(){
  var osmCredit='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
  var satCredit='Esri · Maxar · Earthstar Geographics';
  var archiveCredit=isWayback($('#historyYear').value)?'<a href="https://livingatlas.arcgis.com/wayback/">Esri Wayback</a> · Maxar · Earthstar Geographics':archives[$('#historyYear').value]?'<a href="https://commons.wikimedia.org/">Wikimedia Commons</a> · Wikimaps Warper':'NASA GIBS · USGS';
- var line=mode==='world'?(worldYearValue()===2026?osmCredit:'<a href="https://github.com/aourednik/historical-basemaps">Historical Basemaps</a> · <a href="https://www.naturalearthdata.com/">Natural Earth</a>'):mode==='history'?archiveCredit+($('#historyFallback').checked?' · '+osmCredit:''):mode==='sat'?satCredit:osmCredit;
+ var line=mode==='world'?(worldYearValue()===2026?osmCredit:(annualBorders(worldYearValue())?'<a href="https://icr.ethz.ch/data/cshapes/">CShapes 2.0 · CC BY-NC-SA</a>':'<a href="https://github.com/aourednik/historical-basemaps">Historical Basemaps</a>')+' · <a href="https://www.naturalearthdata.com/">Natural Earth</a>'+(detailLayer?' · <a href="https://www.openhistoricalmap.org/">OpenHistoricalMap</a>':'')):mode==='history'?archiveCredit+($('#historyFallback').checked?' · '+osmCredit:''):mode==='sat'?satCredit:osmCredit;
  $('#creditLine').innerHTML=line;
 }
 function setMode(m){
@@ -1485,14 +1488,24 @@ if(typeof initHistoryTools==='function'){
   $('#offlineMaps').onclick=historyTools.offline;
 }
 
-var worldYears=[-3000,-2000,-1500,-1000,-700,-500,-400,-323,-300,-200,-100,-1,100,200,300,400,500,600,700,800,900,1000,1100,1200,1279,1300,1400,1492,1500,1530,1600,1650,1700,1715,1783,1800,1815,1871,1872,1873,1878,1879,1880,1900,1914,1920,1930,1938,1945,1960,1994,2000,2010,2012,2026];
+var worldYears=[-5000,-4000,-3000,-2000,-1500,-1000,-700,-500,-400,-323,-300,-200,-100,-1,100,200,300,400,500,600,700,800,900,1000,1100,1200,1279,1300,1400,1492,1500,1530,1600,1650,1700,1715,1783,1800,1815,1871,1872,1873,1878,1879,1880];
+for(var year=1886;year<=2019;year++)worldYears.push(year);
+worldYears.push(2026);
+var cshapesUrl='https://raw.githubusercontent.com/knalpas/chronoglobe/8cc32b7a17a181b09bd25a132b7f3d0746da81f3/public/data/borders/cshapes.geojson';
+var cshapesData=null,detailLayer=null,detailAbort=null,detailRequest=0,cityLayer=null;
+function annualBorders(year){return year>=1886&&year<=2019}
+function borderDate(year){return year*10000+101}
+var sovietCities=[
+['Москва',55.756,37.617],['Ленинград',59.934,30.335],['Мурманск',68.97,33.08],['Архангельск',64.54,40.54],['Вологда',59.22,39.89],['Петрозаводск',61.79,34.36],['Ярославль',57.63,39.89],['Рыбинск',58.05,38.85],['Иваново',57,40.97],['Калинин',56.86,35.91],['Горький',56.33,44],['Киров',58.6,49.66],['Тула',54.19,37.62],['Смоленск',54.78,32.05],['Брянск',53.24,34.36],['Орёл',52.97,36.07],['Курск',51.73,36.19],['Воронеж',51.66,39.2],['Тамбов',52.72,41.45],['Пенза',53.2,45.02],['Саратов',51.53,46.03],['Куйбышев',53.2,50.15],['Казань',55.79,49.12],['Ижевск',56.85,53.21],['Уфа',54.74,55.96],['Молотов',58.01,56.25],['Свердловск',56.84,60.61],['Нижний Тагил',57.91,59.98],['Челябинск',55.16,61.4],['Магнитогорск',53.41,58.98],['Чкалов',51.77,55.1],['Сталинград',48.71,44.51],['Астрахань',46.35,48.04],['Ростов-на-Дону',47.23,39.72],['Таганрог',47.22,38.92],['Краснодар',45.04,38.98],['Грозный',43.32,45.69],['Махачкала',42.98,47.5],['Омск',54.99,73.37],['Новосибирск',55.03,82.92],['Томск',56.48,84.95],['Барнаул',53.35,83.78],['Сталинск',53.76,87.11],['Красноярск',56.01,92.87],['Иркутск',52.29,104.28],['Улан-Удэ',51.83,107.58],['Чита',52.03,113.5],['Якутск',62.03,129.73],['Благовещенск',50.29,127.53],['Хабаровск',48.48,135.07],['Владивосток',43.12,131.89],['Комсомольск-на-Амуре',50.55,137.01],['Петропавловск-Камчатский',53.02,158.65],['Киев',50.45,30.52],['Харьков',49.99,36.23],['Минск',53.9,27.56],['Одесса',46.48,30.73],['Баку',40.38,49.89],['Тбилиси',41.72,44.79],['Ереван',40.18,44.51],['Ташкент',41.31,69.28],['Алма-Ата',43.24,76.95],['Фрунзе',42.87,74.59],['Сталинабад',38.56,68.79],['Ашхабад',37.95,58.38],['Караганда',49.8,73.11]
+];
 var worldIndex=worldYears.indexOf(1914),worldVisited=false,worldLayer=null,landLayer=null,landData=null,worldAbort=null,worldCache=new Map(),worldRequest=0;
 var worldBase='https://raw.githubusercontent.com/aourednik/historical-basemaps/2bc211ee968eef5706857a171e68c199ae47c80f/geojson/';
-var landUrl='https://raw.githubusercontent.com/nvkelso/natural-earth-vector/f1890d9f152c896d250a77557a5751a93d494776/geojson/ne_110m_land.geojson';
+var landUrl='https://raw.githubusercontent.com/nvkelso/natural-earth-vector/ca96624a56bd078437bca8184e78163e5039ad19/geojson/ne_110m_land.geojson';
 function worldYearValue(){return worldYears[worldIndex]}
 function yearLabel(year){return year===2026?'Современная карта':year<0?Math.abs(year)+' до н. э.':String(year)+' г.'}
 function removeWorld(){
-  worldRequest++;
+  worldRequest++;clearWorldDetails();
+  if(cityLayer&&map.hasLayer(cityLayer))map.removeLayer(cityLayer);cityLayer=null;
   if(worldAbort){worldAbort.abort();worldAbort=null}
   if(worldLayer&&map.hasLayer(worldLayer))map.removeLayer(worldLayer);
   if(landLayer&&map.hasLayer(landLayer))map.removeLayer(landLayer);
@@ -1516,6 +1529,7 @@ async function loadWorld(){
   var year=worldYearValue(),status=$('#worldStatus'),id=worldRequest;
   updateMapCredits();
   if(offline){status.textContent='Карта недоступна.';return}
+  renderWorldDocs(year);
   if(year===2026){osm.addTo(map);status.textContent='Современная карта OpenStreetMap. Это не исторический снимок 2026 года.';return}
   status.textContent='Загрузка территорий за '+yearLabel(year)+'…';
   var controller=new AbortController();worldAbort=controller;
@@ -1526,8 +1540,15 @@ async function loadWorld(){
     if(landData)landLayer=L.geoJSON(landData,{interactive:false,style:{stroke:false,fillColor:document.documentElement.dataset.theme==='dark'?'#435b61':'#eee9d9',fillOpacity:1}}).addTo(map);
     var data=worldCache.get(year);
     if(!data){
-      var filename=year<0?'world_bc'+Math.abs(year)+'.geojson':'world_'+year+'.geojson';
-      data=await getGeoJSON(worldBase+filename,controller.signal);
+      if(annualBorders(year)){
+        if(!cshapesData)cshapesData=await getGeoJSON(cshapesUrl,controller.signal);
+        var date=borderDate(year);
+        data={type:'FeatureCollection',features:cshapesData.features.filter(function(f){var p=f.properties;return Number(p.start)<=date&&date<=Number(p.end)})};
+        if(!data.features.length)throw Error('No dated boundaries');
+      }else{
+        var filename=year<0?'world_bc'+Math.abs(year)+'.geojson':'world_'+year+'.geojson';
+        data=await getGeoJSON(worldBase+filename,controller.signal);
+      }
       if(id!==worldRequest||mode!=='world')return;
       worldCache.set(year,data);
       if(worldCache.size>4)worldCache.delete(worldCache.keys().next().value);
@@ -1540,15 +1561,18 @@ async function loadWorld(){
         return {color:'#655e56',weight:approx?0.8:1.2,dashArray:approx?'4 3':null,fillColor:worldColor(p.SUBJECTO||p.NAME),fillOpacity:.65};
       },
       onEachFeature:function(f,layer){
-        var p=f.properties||{},name=String(p.NAME||'Территория'),box=document.createElement('div'),heading=document.createElement('strong');
+        var p=f.properties||{},name=String(p.NAME||'Территория');
+        if(name==='Russia (Soviet Union)')name=year>=1923&&year<=1991?'СССР':year<1917?'Российская империя':year>=1992?'Россия':name;
+        var box=document.createElement('div'),heading=document.createElement('strong');
         heading.textContent=name;box.appendChild(heading);
         var label=document.createElement('p');label.textContent=yearLabel(year)+' · '+(Number(p.BORDERPRECISION||1)<3?'Приблизительные границы':'Границы по источнику');box.appendChild(label);
         if(p.SUBJECTO&&p.SUBJECTO!==p.NAME){var subject=document.createElement('p');subject.textContent='Связь с территорией: '+p.SUBJECTO;box.appendChild(subject)}
-        var source=document.createElement('a');source.href='https://github.com/aourednik/historical-basemaps';source.textContent='Источник';box.appendChild(source);
+        var source=document.createElement('a');source.href=annualBorders(year)?'https://icr.ethz.ch/data/cshapes/':'https://github.com/aourednik/historical-basemaps';source.textContent='Источник границ';box.appendChild(source);
         layer.bindPopup(box);layer.bindTooltip(esc(name),{sticky:true});
       }
     }).addTo(map);
-    status.textContent='Загружено территорий: '+worldLayer.getLayers().length+'. '+yearLabel(year)+(landData?'':' · Береговая подложка недоступна.');
+    if(year===1941)drawSovietCities();
+    status.textContent='Загружено территорий: '+worldLayer.getLayers().length+'. '+(annualBorders(year)?'На 1 января '+year+' г.':yearLabel(year))+(year===1941?' · '+sovietCities.length+' городов СССР':'')+(landData?'':' · Береговая подложка недоступна.');
   }catch(error){if(id===worldRequest&&mode==='world')status.textContent='Исторический слой не загрузился. Повторите или выберите другую дату.'}
   finally{clearTimeout(timer);if(worldAbort===controller)worldAbort=null}
 }
@@ -1558,6 +1582,91 @@ function selectWorld(index,apply){
   $('#worldPrev').disabled=worldIndex===0;$('#worldNext').disabled=worldIndex===worldYears.length-1;
   if(apply)loadWorld();else $('#worldStatus').textContent=yearLabel(worldYearValue())+' · Отпустите ползунок для загрузки.';
 }
+
+function open1941(){
+  if(offline)return;
+  selectWorld(worldYears.indexOf(1941),false);
+  worldVisited=true;setMode('world');map.setView([58,85],3);
+}
+function renderWorldDocs(year){
+  var box=$('#worldDocs');box.textContent='';
+  var links=[
+    ['Исторические карты мира — Библиотека Конгресса','https://www.loc.gov/maps/'],
+    ['David Rumsey — коллекция исторических карт','https://www.davidrumsey.com/'],
+    ['Old Maps Online — поиск карт по месту','https://www.oldmapsonline.org/'],
+    ['Историческая география — OpenHistoricalMap','https://www.openhistoricalmap.org/']
+  ];
+  if(year>=1800&&year<=1991)links.unshift(['Россия и СССР — административные карты, Библиотека Конгресса','https://guides.loc.gov/russia-maps/administrative']);
+  if(year>=1880&&year<=1945)links.unshift(['Топографические карты России и СССР 1880–1945 — Indiana University','https://libraries.indiana.edu/russian-topographic-maps']);
+  if(year===1941)links.unshift(
+    ['Политико-административная карта СССР на 1 марта 1941 — каталог Herder Institute','https://dbs.herder-institut.de/maps/list/id/109551508'],
+    ['Карта СССР, июль 1941 — Р. Э. Харрисон, Fortune','https://commons.wikimedia.org/wiki/File:USSR,_1941.jpg'],
+    ['Карта промышленности и транспорта СССР, ноябрь 1941 — R. M. Chapin','https://www.davidrumsey.com/luna/servlet/detail/RUMSEY~8~1~333342~90101513'],
+    ['Перепись населения 1939 года, издание 1941','https://sg.istmat.org/node/46314'],
+    ['Перепись 1939 — дипломатический отчёт с данными о городах','https://history.state.gov/historicaldocuments/frus1933-39/d587'],
+    ['Топографические карты СССР — McMaster University','https://library.mcmaster.ca/wwii-topographic-map-series-russia-soviet-union-ussr'],
+    ['Индекс листов карт Генштаба, 1942 — Библиотека Конгресса','https://www.loc.gov/item/2021589946/']);
+  for(var item of links){var a=document.createElement('a');a.textContent=item[0];a.href=item[1];box.appendChild(a)}
+  var p=document.createElement('p');p.className='note';p.textContent='Это ссылки на оригиналы и коллекции. Не все листы привязаны к карте приложения.';box.appendChild(p);
+}
+function drawSovietCities(){
+  cityLayer=L.layerGroup().addTo(map);
+  for(var c of sovietCities){
+    var box=document.createElement('div'),b=document.createElement('strong');b.textContent=c[0];box.appendChild(b);
+    var p=document.createElement('p');p.textContent='Название на 1941 год. Координаты центра современного города приблизительны; границы городской застройки не реконструированы.';box.appendChild(p);
+    var a=document.createElement('a');a.href='https://sg.istmat.org/node/46314';a.textContent='Перепись 1939 года и архивные сведения';box.appendChild(a);
+    L.circleMarker([c[1],c[2]],{radius:3.5,color:'#655338',weight:1,fillColor:'#fff5da',fillOpacity:1}).bindTooltip(esc(c[0]),{direction:'right'}).bindPopup(box).addTo(cityLayer);
+  }
+}
+function clearWorldDetails(){
+  detailRequest++;
+  if(detailAbort){detailAbort.abort();detailAbort=null}
+  if(detailLayer&&map.hasLayer(detailLayer))map.removeLayer(detailLayer);detailLayer=null;
+  var status=$('#worldDetailStatus');if(status)status.textContent='Приблизьте район для поиска исторических улиц и домов.';
+}
+function simpleDate(value){
+  var m=String(value||'').match(/^(\d{4})(?:-(\d{2})(?:-(\d{2}))?)?$/);
+  return m?Number(m[1])*10000+Number(m[2]||1)*100+Number(m[3]||1):null;
+}
+async function loadWorldDetails(){
+  var status=$('#worldDetailStatus'),year=worldYearValue();
+  if(offline||mode!=='world')return;
+  if(year<1||year===2026){status.textContent='Для этого периода локальная выборка недоступна. Используйте архивные карты.';return}
+  var bounds=map.getBounds();
+  if(map.getZoom()<14||bounds.getEast()-bounds.getWest()>.25||bounds.getNorth()-bounds.getSouth()>.2){status.textContent='Приблизьте один район (масштаб улиц).';return}
+  clearWorldDetails();updateMapCredits();var id=detailRequest,controller=new AbortController();detailAbort=controller;
+  var bbox=[bounds.getSouth(),bounds.getWest(),bounds.getNorth(),bounds.getEast()].map(function(x){return x.toFixed(5)}).join(',');
+  var query='[out:json][timeout:20];(way["highway"]["start_date"]('+bbox+');way["railway"]["start_date"]('+bbox+');way["building"]["start_date"]('+bbox+');node["place"]["start_date"]('+bbox+'););out geom 1800;';
+  status.textContent='Поиск датированных объектов…';
+  var timer=setTimeout(function(){controller.abort()},23000);
+  try{
+    var response=await fetch('https://overpass-api.openhistoricalmap.org/api/interpreter?data='+encodeURIComponent(query),{signal:controller.signal});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    var data=await response.json();if(!Array.isArray(data.elements)||data.remark)throw Error('Incomplete response');
+    if(id!==detailRequest||mode!=='world'||year!==worldYearValue())return;
+    detailLayer=L.layerGroup().addTo(map);var count=0,target=borderDate(year);
+    for(var e of data.elements){
+      var t=e.tags||{},start=simpleDate(t.start_date),end=simpleDate(t.end_date);
+      if(start===null||start>target||(t.end_date&&(end===null||end<=target)))continue;
+      var shape=null;
+      if(e.type==='node'&&Number.isFinite(e.lat)&&Number.isFinite(e.lon))shape=L.circleMarker([e.lat,e.lon],{radius:4,color:'#376a62'});
+      else if(Array.isArray(e.geometry)&&e.geometry.length>1){
+        var points=e.geometry.filter(function(p){return p&&Number.isFinite(p.lat)&&Number.isFinite(p.lon)}).map(function(p){return [p.lat,p.lon]});
+        if(points.length<2)continue;
+        if(t.building&&points.length>=4&&points[0][0]===points[points.length-1][0]&&points[0][1]===points[points.length-1][1])shape=L.polygon(points,{color:'#765949',weight:1,fillColor:'#ab8c73',fillOpacity:.7});
+        else shape=L.polyline(points,{color:t.railway?'#514c48':'#aa7d3e',weight:t.railway?3:2,dashArray:t.railway?'5 3':null});
+      }
+      if(!shape)continue;
+      var box=document.createElement('div');box.textContent=(t.name||t['name:ru']||(t.building?'Здание':t.railway?'Железная дорога':t.highway?'Дорога':'Поселение'))+' · начало: '+t.start_date+(t.end_date?' · конец: '+t.end_date:'');
+      var a=document.createElement('a');a.href='https://www.openhistoricalmap.org/'+e.type+'/'+e.id;a.textContent=' Источник';box.appendChild(a);
+      shape.bindPopup(box).addTo(detailLayer);count++;
+    }
+    updateMapCredits();
+    status.textContent=count?'Найдено датированных объектов: '+count+'. Покрытие неполное, поиск ограничен 1800 записями.':'В данном районе нет подходящих датированных объектов. Современные дома не подставляются.';
+  }catch(e){if(id===detailRequest)status.textContent='Источник не ответил или выборка слишком большая. Приблизьте карту и повторите.'}
+  finally{clearTimeout(timer);if(detailAbort===controller)detailAbort=null}
+}
+
 function initWorld(){
   var yearSelect=$('#worldYear');
   for(var i=0;i<worldYears.length;i++){var option=document.createElement('option');option.value=String(i);option.textContent=yearLabel(worldYears[i]);yearSelect.appendChild(option)}
@@ -1572,6 +1681,10 @@ function initWorld(){
   $('#worldPins').onchange=render;
   $('#worldHome').onclick=function(){if(!offline)map.setView([25,15],2)};
   $('#worldLocal').onclick=function(){if(historyTools)historyTools.boundaries()};
+  $('#worldRussia').onclick=open1941;
+  $('#history1941').onclick=open1941;
+  $('#worldDetails').onclick=loadWorldDetails;
+  $('#worldClearDetails').onclick=function(){clearWorldDetails();updateMapCredits()};
   $('#closeWorld').onclick=function(){$('#worldPanel').hidden=true;$('#worldExpand').hidden=false};
   $('#worldExpand').onclick=function(){$('#worldPanel').hidden=false;$('#worldExpand').hidden=true};
 }

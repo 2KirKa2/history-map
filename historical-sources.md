@@ -1,0 +1,8 @@
+# Historical map sources (MapSStoried 3.4)
+
+- Historical Basemaps: https://github.com/aourednik/historical-basemaps (GPL-3.0), pinned revision 2bc211ee968eef5706857a171e68c199ae47c80f. World-scale approximation for 45 discrete dates before 1886.
+- CShapes 2.0: https://icr.ethz.ch/data/cshapes/ (CC BY-NC-SA 4.0; noncommercial use). Schvitz et al., 2022, Mapping the International System, 1886–2017: The CShapes 2.0 Dataset, Journal of Conflict Resolution 66(1), 144–161. The application loads the simplified, date-indexed GeoJSON from https://github.com/knalpas/chronoglobe at revision 8cc32b7a17a181b09bd25a132b7f3d0746da81f3, selects features valid on January 1 of each year 1886–2019. It does not represent every military occupation or intra-state administrative division.
+- Natural Earth land geometry, public domain: https://www.naturalearthdata.com/ (modern coastlines, not historical).
+- OpenHistoricalMap: https://www.openhistoricalmap.org/ (public domain unless otherwise indicated). On-demand local roads/buildings/places with dates, incomplete coverage; unknown dates are excluded. A point or way is not proof of the complete historical extent of a settlement.
+- USSR 1941: approximate city center coordinates with period names and links to census and archival maps. The 1939 census is not a survey of 1941 city boundaries. Original documents are linked, not represented as fully georeferenced layers. The CShapes political boundary snapshot is January 1, 1941, not a reconstruction of every event in the year.
+- Archive catalogs: Herder Institute, Indiana University, Library of Congress, David Rumsey, McMaster University, Wikimedia Commons; original rights remain with their respective holders. See the in-app source links.
